@@ -38,5 +38,5 @@ export const findPassByIdForUser = (id, filter) => passPopulation(Pass.findOne({
 export const revokePassByOrganization = (id, organizationId, userId) => Pass.findOneAndUpdate(
   { _id: id, organizationId, status: "active" },
   { $set: { status: "revoked", revokedAt: new Date(), revokedBy: userId } },
-  { new: true, runValidators: true }
+  { returnDocument: "after", runValidators: true }
 )

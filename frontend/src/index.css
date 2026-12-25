@@ -131,6 +131,121 @@ body :is(div, section, article, a)[class~="border"][class*="rounded-"]:not([clas
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
+.chat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #a5b4fc;
+  animation: chat-dot-bounce 900ms ease-in-out infinite;
+}
+
+.chat-dot-delay-1 { animation-delay: 120ms; }
+.chat-dot-delay-2 { animation-delay: 240ms; }
+
+.chat-launcher {
+  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1), gap 760ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 320ms ease, border-color 320ms ease, background-color 320ms ease;
+}
+
+.chat-launcher-icon {
+  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 240ms ease;
+}
+
+.chat-launcher-copy {
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 760ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 520ms ease, transform 760ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.chat-launcher-title {
+  white-space: nowrap;
+}
+
+.chat-launcher-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: launcher-letter-enter 720ms cubic-bezier(0.18, 0.72, 0.25, 1) var(--intro-delay) both;
+  transition: transform 660ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 520ms ease, filter 600ms ease;
+}
+
+.chat-launcher-subtitle {
+  transition: opacity 420ms ease, transform 620ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes launcher-letter-enter {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); filter: blur(3px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+.chat-launcher--scrolling {
+  gap: 0;
+}
+
+.chat-launcher--scrolling .chat-launcher-copy {
+  max-width: 0;
+  opacity: 0;
+  transform: translate3d(-42px, 0, 0) scale(0.94);
+}
+
+.chat-launcher--scrolling .chat-launcher-letter {
+  opacity: 0;
+  transform: translate3d(-0.42em, 2px, 0);
+  filter: blur(2px);
+  transition-delay: var(--hide-delay);
+}
+
+.chat-launcher:not(.chat-launcher--scrolling) .chat-launcher-letter {
+  transition-delay: var(--show-delay);
+}
+
+.chat-launcher--scrolling .chat-launcher-subtitle {
+  opacity: 0;
+  transform: translate3d(-18px, 0, 0);
+  transition-delay: 90ms;
+}
+
+.chat-launcher--scrolling .chat-launcher-sparkle {
+  opacity: 0;
+}
+
+.chat-launcher:hover .chat-launcher-icon,
+button[aria-label^="Open VisitFlow assistant"]:hover .chat-launcher-icon {
+  transform: rotate(-5deg) scale(1.06);
+  box-shadow: 0 10px 28px rgb(79 70 229 / 35%);
+}
+
+.chat-launcher-sparkle {
+  animation: launcher-sparkle 2.4s ease-in-out infinite;
+}
+
+.session-modal-backdrop {
+  animation: session-backdrop-in 260ms ease-out both;
+}
+
+.session-modal-card {
+  animation: session-card-in 460ms cubic-bezier(0.18, 0.72, 0.25, 1) both;
+}
+
+@keyframes session-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes session-card-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes launcher-sparkle {
+  0%, 100% { opacity: .35; transform: scale(.75); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes chat-dot-bounce {
+  0%, 60%, 100% { opacity: .45; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
 @keyframes hero-gradient-shift {
   from { background-position: 0% center; }
   to { background-position: 100% center; }
@@ -149,12 +264,17 @@ textarea {
 }
 
 button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+a:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgb(148 163 184 / 28%) !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -173,6 +293,13 @@ textarea:focus-visible {
   .ui-card,
   body :is(div, section, article, a)[class~="border"][class*="rounded-"]:not([class~="rounded-full"]) {
     animation: none !important;
+  }
+
+  .chat-dot,
+  .chat-launcher-sparkle { animation: none !important; }
+
+  button[aria-label^="Open VisitFlow assistant"]:hover .chat-launcher-icon {
+    transform: none !important;
   }
 
   .ui-card,

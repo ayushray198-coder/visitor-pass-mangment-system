@@ -39,7 +39,7 @@ const CreateOrganization = () => {
 
       const response = await createOrganization.mutateAsync(formData);
       const updatedUser = response.data.user;
-      auth.updateUser(updatedUser, true);
+      await auth.login(updatedUser);
 
       toast.success(response.message);
 

@@ -15,8 +15,8 @@ export const findActiveOrganizations = (search = "") => {
 }
 export const assignOrganizationToVisitor = (userId, organizationId) => User.findOneAndUpdate(
   { _id: userId, role: "visitor", organizationId: null },
-  { $set: { role: "admin", organizationId } },
-  { new: true, runValidators: true }
+  { $set: { role: "admin", organizationId }, $inc: { authVersion: 1 } },
+  { returnDocument: "after", runValidators: true }
 )
-export const updateOrganizationById = (id, data) => Organization.findOneAndUpdate({ _id: id, isActive: true }, { $set: data }, { new: true, runValidators: true })
-export const deactivateOrganizationById = (id) => Organization.findOneAndUpdate({ _id: id, isActive: true }, { $set: { isActive: false } }, { new: true, runValidators: true })
+export const updateOrganizationById = (id, data) => Organization.findOneAndUpdate({ _id: id, isActive: true }, { $set: data }, { returnDocument: "after", runValidators: true })
+export const deactivateOrganizationById = (id) => Organization.findOneAndUpdate({ _id: id, isActive: true }, { $set: { isActive: false } }, { returnDocument: "after", runValidators: true })

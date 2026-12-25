@@ -54,7 +54,7 @@ export default function OrganizationSettings() {
     try {
       const data = await deactivateMutation.mutateAsync();
       toast.success(data.message || "Organization deactivated");
-      auth.logout();
+      await auth.logout();
       navigate("/login", { replace: true });
     } catch (requestError) {
       toast.error(requestError.response?.data?.message || "Organization could not be deactivated");

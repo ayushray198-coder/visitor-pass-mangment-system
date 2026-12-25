@@ -7,6 +7,7 @@ import { useChangePassword } from "../hooks/auth/useChangePassword.js";
 import { useMe } from "../hooks/auth/useMe.js";
 import { useUpdateProfile } from "../hooks/auth/useUpdateProfile.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import SessionManager from "../components/common/SessionManager.jsx";
 
 const emptyProfile = { name: "", email: "", phone: "", department: "", role: "visitor", organizationId: null, isActive: true, createdAt: null };
 
@@ -52,7 +53,6 @@ export default function Profile() {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      if (data.data?.token) auth.updateToken(data.data.token);
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast.success(data.message || "Password changed");
     } catch (requestError) {
@@ -85,5 +85,6 @@ export default function Profile() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">{profile.role === "visitor" ? <><QuickLink to="/dashboard/appointments" icon={<FiCalendar />} title="My requests" description="Track visit approvals" /><QuickLink to="/dashboard/passes" icon={<FiShield />} title="My passes" description="Open access passes" /></> : <><QuickLink to="/dashboard/appointments" icon={<FiCalendar />} title="Appointments" description="Review visit activity" /><QuickLink to={profile.role === "employee" ? "/dashboard/visitors" : "/dashboard/check-logs"} icon={<FiShield />} title={profile.role === "employee" ? "Visitor directory" : "Access activity"} description={profile.role === "employee" ? "Open visitor records" : "Review check-in logs"} /></>}</div>
       </div>
     </div>
+    <SessionManager />
   </div>;
 }

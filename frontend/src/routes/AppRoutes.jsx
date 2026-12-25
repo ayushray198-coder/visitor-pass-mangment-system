@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import { Toaster } from "react-hot-toast";
+import ChatWidget from "../components/common/ChatWidget.jsx";
 
 /* PUBLIC PAGES */
 
@@ -82,6 +83,7 @@ const AppRoutes = () => {
           }
         }}
       />
+      <ChatWidget />
 
       <Suspense fallback={<div className="min-h-[50vh] grid place-items-center text-slate-400" role="status">Loading page…</div>}>
       <Routes>

@@ -10,6 +10,7 @@ import {
   updateOrganizationById,
   deactivateOrganizationById,
 } from "./organizations.repository.js"
+import { revokeOrganizationSessions } from "../auth/auth.repository.js"
 
 const generateSlug = (name) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
@@ -76,5 +77,6 @@ export const deactivateCurrentOrganization = async (user) => {
   if (user.role !== "admin" || !user.organizationId) throw new HttpError(403, "Only an organization admin can deactivate the organization.")
   const organization = await deactivateOrganizationById(user.organizationId)
   if (!organization) throw new HttpError(404, "Active organization not found.")
+  await revokeOrganizationSessions(user.organizationId, "organization_deactivated")
   return organization
 }

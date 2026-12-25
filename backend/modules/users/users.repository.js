@@ -21,22 +21,22 @@ export const aggregateOrganizationUserSummary = (filter) => User.aggregate([
 ])
 export const updateUserRoleByOrganization = (userId, organizationId, role) => User.findOneAndUpdate(
   { _id: userId, organizationId },
-  { $set: { role } },
-  { new: true, runValidators: true }
+  { $set: { role }, $inc: { authVersion: 1 } },
+  { returnDocument: "after", runValidators: true }
 )
 export const updateUserStatusByOrganization = (userId, organizationId, isActive) => User.findOneAndUpdate(
   { _id: userId, organizationId },
-  { $set: { isActive, authVersion: Date.now() } },
-  { new: true, runValidators: true }
+  { $set: { isActive }, $inc: { authVersion: 1 } },
+  { returnDocument: "after", runValidators: true }
 ).select("-password -resetPasswordToken -resetPasswordExpire -passwordResetRequestedAt -authVersion")
 export const findUserByEmail = (email) => User.findOne({ email })
 export const assignStaffToOrganization = (userId, organizationId, data) => User.findOneAndUpdate(
   { _id: userId, $or: [{ organizationId: null }, { organizationId }] },
-  { $set: { ...data, organizationId } },
-  { new: true, runValidators: true }
+  { $set: { ...data, organizationId }, $inc: { authVersion: 1 } },
+  { returnDocument: "after", runValidators: true }
 ).select("name email role department notes isActive organizationId")
 export const removeOrganizationAccess = (userId, organizationId) => User.findOneAndUpdate(
   { _id: userId, organizationId, role: { $in: ["admin", "employee", "security"] } },
-  { $set: { organizationId: null, role: "visitor", department: "", notes: "", authVersion: Date.now() } },
-  { new: true, runValidators: true }
+  { $set: { organizationId: null, role: "visitor", department: "", notes: "" }, $inc: { authVersion: 1 } },
+  { returnDocument: "after", runValidators: true }
 ).select("name email role department notes isActive organizationId")

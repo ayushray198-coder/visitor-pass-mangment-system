@@ -11,6 +11,7 @@ import checklogRoutes from "./modules/check-logs/check-logs.routes.js"
 import analyticsRoutes from "./modules/analytics/analytics.routes.js"
 import userRoutes from "./modules/users/users.routes.js"
 import organizationRoutes from "./modules/organizations/organizations.routes.js"
+import chatbotRoutes from "./modules/chatbot/chatbot.routes.js"
 
 
 const app = express()
@@ -32,17 +33,12 @@ app.use(cors({
       "https://visitor-pass-mangment-system.vercel.app"
     ].join(",")).split(",").map((item) => item.trim()).filter(Boolean)
 
-    let isVercelPreview = false
-    try {
-      isVercelPreview = Boolean(origin) && new URL(origin).hostname.endsWith(".vercel.app")
-    } catch {
-      isVercelPreview = false
-    }
-
-    if (!origin || allowedOrigins.includes(origin) || isVercelPreview) {
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      const error = new Error("Not allowed by CORS")
+      error.statusCode = 403
+      callback(error)
     }
   },
 
@@ -55,6 +51,10 @@ app.use(cors({
     "DELETE"
 
   ],
+
+  allowedHeaders: ["Content-Type", "X-VisitFlow-Request", "X-Refresh-Request", "X-VisitFlow-Device"],
+  exposedHeaders: ["X-Request-Id"],
+  maxAge: 600,
 
   credentials: true
 
@@ -80,6 +80,7 @@ app.use("/api/checklog", checklogRoutes)
 app.use("/api/analytics", analyticsRoutes)
 app.use("/api/users", userRoutes)
 app.use("/api/organization", organizationRoutes)
+app.use("/api/chat", chatbotRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

@@ -35,6 +35,7 @@ const VerifyOtp = () => {
         async (e) => {
 
             e.preventDefault();
+            if (auth.isInitializing) return;
 
             if (!email) {
                 toast.error("Signup email missing. Please create your account again.");
@@ -46,7 +47,7 @@ const VerifyOtp = () => {
 
                 const response = await verifyOtp.mutateAsync({ email, otp });
                 sessionStorage.removeItem("pending-signup-email");
-                auth.login(response.data);
+                await auth.login(response.data);
 
                 toast.success(
                     response.message
@@ -267,7 +268,7 @@ const VerifyOtp = () => {
                     <button
                         type="submit"
 
-                        disabled={loading}
+                        disabled={loading || auth.isInitializing}
 
                         className="
               h-14
@@ -291,7 +292,7 @@ const VerifyOtp = () => {
                         {
                             loading
                                 ? "Verifying..."
-                                : "Verify OTP"
+                                : auth.isInitializing ? "Checking session..." : "Verify OTP"
                         }
 
                     </button>

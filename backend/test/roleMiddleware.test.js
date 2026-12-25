@@ -39,7 +39,7 @@ test("allowRoles rejects a role outside the allowlist", () => {
 
   assert.equal(nextCalled, false)
   assert.equal(res.statusCode, 403)
-  assert.deepEqual(res.body, { message: "Access denied" })
+  assert.deepEqual(res.body, { success: false, code: "FORBIDDEN", message: "Access denied" })
 })
 
 test("allowRoles rejects a missing role", () => {

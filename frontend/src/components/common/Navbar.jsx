@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import Container from "./Container"
 
@@ -50,6 +50,30 @@ const links = [
 const Navbar = () => {
 
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return undefined;
+    const sectionId = decodeURIComponent(location.hash.slice(1));
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
 
@@ -57,8 +81,6 @@ const Navbar = () => {
       className="
       fixed
       top-0
-      left-5
-      right-5
       inset-x-0
       z-50
       pt-4
@@ -94,8 +116,10 @@ const Navbar = () => {
 
           {/* logo ke liye */}
 
-          <a
-            href="#hero"
+          <Link
+            to="/#hero"
+            aria-label="VisitFlow home"
+            onClick={() => setIsOpen(false)}
             className="
             flex
             items-center
@@ -166,7 +190,7 @@ const Navbar = () => {
 
             </div>
 
-          </a>
+          </Link>
 
           {/* links ke liye */}
 
@@ -182,9 +206,10 @@ const Navbar = () => {
             {
               links.map((link, index) => (
 
-                <a
+                <Link
                   key={index}
-                  href={link.href}
+                  to={`/${link.href}`}
+                  onClick={() => setIsOpen(false)}
                   className="
                   relative
 
@@ -213,7 +238,7 @@ const Navbar = () => {
 
                   {link.name}
 
-                </a>
+                </Link>
 
               ))
             }
@@ -230,7 +255,7 @@ const Navbar = () => {
               to="/login"
               className="
               hidden
-              md:flex
+              xl:flex
 
               items-center
               justify-center
@@ -264,7 +289,7 @@ const Navbar = () => {
               to="/organizations"
               className="
               hidden
-              sm:flex
+              xl:flex
 
               items-center
               gap-2
@@ -308,7 +333,7 @@ const Navbar = () => {
               aria-controls="mobile-navigation"
               onClick={() => setIsOpen(!isOpen)}
               className="
-              lg:hidden
+              xl:hidden
 
               w-11
               h-11
@@ -348,80 +373,95 @@ const Navbar = () => {
 
         <div
           id="mobile-navigation"
+          aria-hidden={!isOpen}
+          inert={!isOpen}
           className={`
-          lg:hidden
+          xl:hidden
 
           overflow-hidden
 
-          transition-all
+          transition-[max-height,opacity,margin]
           duration-300
+          ease-out
 
           ${isOpen
-              ? "max-h-[500px] opacity-100 mt-4"
-              : "max-h-0 opacity-0"
+              ? "mt-3 max-h-[calc(100dvh-7.5rem)] opacity-100"
+              : "pointer-events-none mt-0 max-h-0 opacity-0"
             }
           `}
         >
 
           <div
             className="
-            p-5
+            flex
+            max-h-[calc(100dvh-7.5rem)]
+            flex-col
+            overflow-hidden
+            p-3
+            sm:p-4
 
             rounded-3xl
 
             border
             border-white/10
 
-            bg-black/30
+            bg-[#0b1220]/95
             backdrop-blur-2xl
 
             shadow-[0_8px_40px_rgba(0,0,0,0.35)]
 
-            flex
-            flex-col
             "
           >
 
             {/* links ke liye */}
 
-            <div className="flex flex-col gap-5">
+            <div className="min-h-0 overflow-y-auto overscroll-contain pr-1">
+              <div className="flex flex-col gap-1">
 
               {
                 links.map((link, index) => (
 
-                  <a
+                  <Link
                     key={index}
-                    href={link.href}
+                    to={`/${link.href}`}
                     onClick={() => setIsOpen(false)}
                     className="
+                    flex
+                    min-h-11
+                    items-center
+                    rounded-xl
+                    px-3
                     text-slate-300
+                    transition-colors
+                    hover:bg-white/[0.045]
                     hover:text-white
-
-                    py-2
-
-                    transition-all
-                    duration-300
+                    focus-visible:outline
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-indigo-300
                     "
                   >
 
                     {link.name}
 
-                  </a>
+                  </Link>
 
                 ))
               }
 
+              </div>
             </div>
 
             {/* mobile button ke liye */}
 
             <div
               className="
+              shrink-0
               flex
               flex-col
-              gap-4
-              mt-6
-              pt-6
+              gap-2.5
+              mt-3
+              pt-3
 
               border-t
               border-white/10
@@ -432,8 +472,11 @@ const Navbar = () => {
                 to="/login"
                 className="
                 w-full
-
-                py-3
+                flex
+                min-h-11
+                items-center
+                justify-center
+                px-4
 
                 rounded-xl
 
@@ -461,8 +504,11 @@ const Navbar = () => {
                 to="/organizations"
                 className="
                 w-full
-
-                py-3
+                flex
+                min-h-11
+                items-center
+                justify-center
+                px-4
 
                 rounded-xl
 

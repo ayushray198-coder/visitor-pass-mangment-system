@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import {
+  FiArrowLeft,
   FiMail,
   FiLock,
   FiLogIn
@@ -30,6 +31,16 @@ const Login = () => {
   const auth = useAuth();
   const loading = login.isPending;
 
+  useEffect(() => {
+    if (auth.isInitializing || !auth.isAuthenticated || !auth.user) return;
+    const rolePath = {
+      admin: "/dashboard/admin",
+      employee: "/dashboard/employee",
+      security: "/dashboard/security",
+    };
+    navigate(rolePath[auth.user.role] || "/dashboard", { replace: true });
+  }, [auth.isAuthenticated, auth.isInitializing, auth.user, navigate]);
+
   const handleChange = (e) => {
 
     setFormData({
@@ -46,11 +57,12 @@ const Login = () => {
   const handleSubmit = async (e) => {
 
     e.preventDefault();
+    if (auth.isInitializing) return;
 
     try {
 
       const response = await login.mutateAsync(formData);
-      auth.login(response.data);
+      await auth.login(response.data);
 
       toast.success(
 
@@ -118,6 +130,8 @@ const Login = () => {
         error.response?.data
           ?.message ||
 
+        error.message ||
+
         "Login failed"
 
       );
@@ -158,6 +172,15 @@ const Login = () => {
         items-center
         "
       >
+
+        <Link
+          to="/"
+          aria-label="Back to landing page"
+          title="Back to home"
+          className="absolute left-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-xl border border-white/[0.09] bg-white/[0.035] text-slate-400 transition hover:border-indigo-300/20 hover:bg-indigo-400/[0.08] hover:text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+        >
+          <FiArrowLeft className="text-lg" />
+        </Link>
 
         {/* icon */}
 
@@ -358,7 +381,7 @@ const Login = () => {
           <button
             type="submit"
 
-            disabled={loading}
+            disabled={loading || auth.isInitializing}
 
             className="
             mt-2
@@ -383,8 +406,8 @@ const Login = () => {
 
             {
               loading
-                ? "Logging in..."
-                : "Login"
+              ? "Logging in..."
+              : auth.isInitializing ? "Checking session..." : "Login"
             }
 
           </button>

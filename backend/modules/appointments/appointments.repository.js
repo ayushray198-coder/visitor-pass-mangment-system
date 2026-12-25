@@ -32,15 +32,15 @@ export const findAppointmentByVisitor = (id, visitorId) => Appointment.findOne({
 export const updatePendingAppointment = (id, organizationId, status) => Appointment.findOneAndUpdate(
   { _id: id, organizationId, status: "pending" },
   { $set: { status } },
-  { new: true, runValidators: true }
+  { returnDocument: "after", runValidators: true }
 )
 export const cancelPendingAppointment = (id, filter, userId) => Appointment.findOneAndUpdate(
   { _id: id, ...filter, status: "pending" },
   { $set: { status: "cancelled", cancelledAt: new Date(), cancelledBy: userId } },
-  { new: true, runValidators: true }
+  { returnDocument: "after", runValidators: true }
 )
 export const updatePendingAppointmentByVisitor = (id, visitorId, data) => Appointment.findOneAndUpdate(
   { _id: id, visitor: visitorId, status: "pending" },
   { $set: data },
-  { new: true, runValidators: true }
+  { returnDocument: "after", runValidators: true }
 )

@@ -7,6 +7,8 @@ export const queryKeys = {
   passes: ["passes"],
   pass: (id) => ["passes", "detail", id],
   profile: ["profile", "current"],
+  sessions: ["auth", "sessions"],
+  authSession: ["auth", "session"],
   users: ["users"],
   visitors: ["visitors"],
   visitor: (id) => ["visitors", "detail", id],

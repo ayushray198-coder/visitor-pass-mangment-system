@@ -270,7 +270,7 @@ const Signup = () => {
             />
 
             <input
-              type="tel"
+              type="text"
 
               name="name"
 

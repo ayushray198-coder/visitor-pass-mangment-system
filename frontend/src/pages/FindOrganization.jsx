@@ -18,7 +18,7 @@ const steps = [
 export default function FindOrganization() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { token, user } = useAuth();
+  const { user } = useAuth();
   const [input, setInput] = useState(() => searchParams.get("search") || "");
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
 
@@ -32,7 +32,7 @@ export default function FindOrganization() {
   const returnTo = (id) => `/dashboard/create-appointment?organizationId=${encodeURIComponent(id)}`;
 
   const requestVisit = (organization) => {
-    if (!token) {
+    if (!user) {
       navigate(`/signup?organizationId=${encodeURIComponent(organization._id)}`);
       return;
     }
@@ -76,8 +76,8 @@ export default function FindOrganization() {
                   <p className="mt-4 flex-1 text-xs leading-5 text-slate-400">Choose this organization to share your visit details and request an appointment with its team.</p>
                   <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-slate-500"><FiMapPin className="mt-1 shrink-0 text-cyan-300" />{organization.address || "Location details are shared by the company after approval."}</p>
                   {organization.visitorInstructions && <p className="mt-2 flex items-start gap-2 text-[11px] leading-5 text-slate-400"><FiInfo className="mt-1 shrink-0 text-indigo-300" />{organization.visitorInstructions}</p>}
-                  <button type="button" disabled={Boolean(token && user?.role !== "visitor")} onClick={() => requestVisit(organization)} className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500">{token && user?.role !== "visitor" ? "Visitor account required" : <>Request a visit <FiArrowRight /></>}</button>
-                  {!token && <Link to={`/login?returnTo=${encodeURIComponent(returnTo(organization._id))}`} className="mt-3 text-center text-xs font-medium text-slate-500 transition hover:text-cyan-200">Already have an account? Sign in</Link>}
+                  <button type="button" disabled={Boolean(user && user.role !== "visitor")} onClick={() => requestVisit(organization)} className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500">{user && user.role !== "visitor" ? "Visitor account required" : <>Request a visit <FiArrowRight /></>}</button>
+                  {!user && <Link to={`/login?returnTo=${encodeURIComponent(returnTo(organization._id))}`} className="mt-3 text-center text-xs font-medium text-slate-500 transition hover:text-cyan-200">Already have an account? Sign in</Link>}
                 </article>
               </Reveal>)}</div>
                 : <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-10 text-center"><span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-indigo-500/10 text-lg text-indigo-300"><FiBriefcase /></span><h3 className="mt-4 font-semibold text-white">{search ? "No matching company" : "No organizations listed yet"}</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-400">{search ? "Check the company name or ask their host to share the exact VisitFlow invite link." : "Ask your host or company reception for their VisitFlow invite link. A company administrator can also register the organization here."}</p><Link to="/signup" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-300/20 hover:bg-white/[0.04]">Set up an organization <FiArrowRight /></Link></div>}

@@ -1,9 +1,16 @@
 const API_ROUTES = {
+  CHAT: { MESSAGE: "/chat/message" },
   AUTH: {
     LOGIN: "/auth/login",
+    REFRESH: "/auth/refresh",
+    LOGOUT: "/auth/logout",
     REGISTER: "/auth/signup",
     VERIFY_OTP: "/auth/verify-otp",
     ME: "/auth/me",
+    SESSION: "/auth/session",
+    SESSIONS: "/auth/sessions",
+    SESSION_BY_ID: (id) => `/auth/sessions/${encodeURIComponent(id)}`,
+    LOGOUT_ALL: "/auth/logout-all",
     CHANGE_PASSWORD: "/auth/me/password",
     FORGOT_PASSWORD: "/auth/forgot-password",
     RESET_PASSWORD: (token) => `/auth/reset-password/${token}`,

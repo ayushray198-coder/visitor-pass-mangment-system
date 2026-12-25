@@ -5,8 +5,8 @@ export const findVisitorByEmail = (organizationId, email, excludeId) => Visitor.
 export const findVisitors = (filter, { page, limit }) => Visitor.find({ ...filter, deletedAt: null }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit)
 export const countVisitors = (filter) => Visitor.countDocuments({ ...filter, deletedAt: null })
 export const findVisitorById = (id, organizationId) => Visitor.findOne({ _id: id, organizationId, deletedAt: null }).populate("createdBy", "name email")
-export const updateVisitorByOrganization = (id, organizationId, data) => Visitor.findOneAndUpdate({ _id: id, organizationId, deletedAt: null }, { $set: data }, { new: true, runValidators: true }).populate("createdBy", "name email")
-export const softDeleteVisitorByOrganization = (id, organizationId, userId) => Visitor.findOneAndUpdate({ _id: id, organizationId, deletedAt: null }, { $set: { deletedAt: new Date(), deletedBy: userId } }, { new: true })
+export const updateVisitorByOrganization = (id, organizationId, data) => Visitor.findOneAndUpdate({ _id: id, organizationId, deletedAt: null }, { $set: data }, { returnDocument: "after", runValidators: true }).populate("createdBy", "name email")
+export const softDeleteVisitorByOrganization = (id, organizationId, userId) => Visitor.findOneAndUpdate({ _id: id, organizationId, deletedAt: null }, { $set: { deletedAt: new Date(), deletedBy: userId } }, { returnDocument: "after" })
 export const aggregateVisitorSummary = (organizationId) => Visitor.aggregate([
   { $match: { organizationId, deletedAt: null } },
   { $group: {

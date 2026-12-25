@@ -12,10 +12,7 @@ export const sendSMSOTP = async (phone, otp) => {
                 "Content-Type": "application/json"
             }
         })
-        console.log("sms sent");
-        
-    } catch (error) {
-          console.log("❌ SMS ERROR:", error.response?.data || error.message);
-
+    } catch {
+        return undefined
     }
 }

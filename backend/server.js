@@ -1,8 +1,12 @@
 import app from "./app.js";
 import connectDb from "./config/db.js";
 import dotenv from "dotenv";
+import { assertAuthConfiguration } from "./modules/auth/auth.service.js"
 
-dotenv.config();
+dotenv.config({ quiet: true });
+assertAuthConfiguration();
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || "0", 10)
+if (trustProxyHops > 0) app.set("trust proxy", trustProxyHops)
 
 
 const PORT = process.env.PORT || 5000
@@ -21,6 +25,5 @@ connectDb().then(() => {
     process.on("SIGTERM", shutdown)
     process.on("SIGINT", shutdown)
 }).catch((error) => {
-    console.error("Database connection failed:", error.message)
     process.exit(1)
 })

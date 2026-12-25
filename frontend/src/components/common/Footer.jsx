@@ -62,7 +62,7 @@ const Footer = () => {
           relative
           z-10
           grid
-          grid-cols-1
+          grid-cols-2
           sm:grid-cols-2
           xl:grid-cols-4
           gap-10
@@ -74,6 +74,8 @@ const Footer = () => {
 
           <div
             className="
+            col-span-2
+            xl:col-span-1
             text-center
             sm:text-left
             "
@@ -352,6 +354,8 @@ const Footer = () => {
 
           <GlassCard
             className="
+            col-span-2
+            xl:col-span-1
             p-6
             sm:p-8
 

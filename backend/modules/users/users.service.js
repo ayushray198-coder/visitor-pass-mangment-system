@@ -9,6 +9,7 @@ import {
   updateUserRoleByOrganization,
   updateUserStatusByOrganization,
 } from "./users.repository.js"
+import { revokeUserSessions } from "../auth/auth.repository.js"
 
 const staffRoles = ["admin", "employee", "security"]
 
@@ -46,6 +47,7 @@ export const updateOrganizationUserRole = async (actor, userId, role) => {
   if (actor._id.toString() === userId) throw new HttpError(400, "You cannot change your own role.")
   const updatedUser = await updateUserRoleByOrganization(userId, actor.organizationId, role)
   if (!updatedUser) throw new HttpError(404, "User not found in your organization.")
+  await revokeUserSessions(updatedUser._id, "account_role_changed")
   return updatedUser
 }
 
@@ -55,6 +57,7 @@ export const updateOrganizationUserStatus = async (actor, userId, isActive) => {
   if (!isActive && actor._id.toString() === userId) throw new HttpError(400, "You cannot deactivate your own account.")
   const updatedUser = await updateUserStatusByOrganization(userId, actor.organizationId, isActive)
   if (!updatedUser) throw new HttpError(404, "User not found in your organization.")
+  await revokeUserSessions(updatedUser._id, isActive ? "account_reactivated" : "account_deactivated")
   return updatedUser
 }
 
@@ -76,6 +79,7 @@ export const createStaffAccess = async (actor, payload = {}) => {
     isActive: typeof payload.isActive === "boolean" ? payload.isActive : true,
   })
   if (!user) throw new HttpError(409, "This account changed while staff access was being assigned. Refresh and try again.")
+  await revokeUserSessions(user._id, "staff_access_changed")
   return user
 }
 
@@ -84,5 +88,6 @@ export const removeStaffAccess = async (actor, userId) => {
   if (actor._id.toString() === userId) throw new HttpError(400, "You cannot remove your own organization access.")
   const user = await removeOrganizationAccess(userId, actor.organizationId)
   if (!user) throw new HttpError(404, "Staff member not found in your organization.")
+  await revokeUserSessions(user._id, "staff_access_removed")
   return user
 }
