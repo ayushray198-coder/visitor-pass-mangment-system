@@ -1,39 +1,46 @@
-import { createContext, useContext, useState } from "react";
-import { removeToken,setToken } from "../utils/token.js"
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { removeToken, setToken } from "../utils/token.js";
+import { queryClient } from "../api/queryClient.js";
+import { selectAuth, sessionEnded, sessionStarted, tokenUpdated, userUpdated } from "../store/slices/authSlice.js";
 
-const AuthContext = createContext()
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({children}) => {
-    const [user, setUser] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("user") || "null"); }
-        catch { return null; }
-    })
+export function AuthProvider({ children }) {
+  const dispatch = useDispatch();
+  const { token, user } = useSelector(selectAuth);
 
-    const login = (data) => {
-        setToken(data.token)
-        localStorage.setItem("user", JSON.stringify(data.user || data))
+  const login = useCallback((data) => {
+    const nextUser = data.user || data;
+    const nextToken = data.token || null;
+    queryClient.clear();
+    if (nextToken) setToken(nextToken);
+    localStorage.setItem("user", JSON.stringify(nextUser));
+    dispatch(sessionStarted({ token: nextToken, user: nextUser }));
+  }, [dispatch]);
 
-        setUser(data.user || data)
-    }
+  const updateUser = useCallback((patch, clearCache = false) => {
+    if (clearCache) queryClient.clear();
+    const nextUser = { ...(user || {}), ...patch };
+    localStorage.setItem("user", JSON.stringify(nextUser));
+    dispatch(userUpdated(patch));
+  }, [dispatch, user]);
 
-    const logout = () => {
-        removeToken()
-        localStorage.removeItem("user")
+  const updateToken = useCallback((nextToken) => {
+    setToken(nextToken);
+    dispatch(tokenUpdated(nextToken));
+  }, [dispatch]);
 
-        setUser(null)
-    }
+  const logout = useCallback(() => {
+    queryClient.clear();
+    removeToken();
+    localStorage.removeItem("user");
+    dispatch(sessionEnded());
+  }, [dispatch]);
 
-    return (
-        <AuthContext.Provider value={{
-            user,
-            login,
-            logout,
-            loading: false
-        }}>{children}</AuthContext.Provider>
-    )
+  const value = useMemo(() => ({ user, token, login, logout, updateUser, updateToken, loading: false }), [user, token, login, logout, updateUser, updateToken]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const useAuth = () => {
-    return useContext(AuthContext)
-}
+export const useAuth = () => useContext(AuthContext);

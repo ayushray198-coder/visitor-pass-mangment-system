@@ -3,7 +3,8 @@ import SectionTitle from "../common/SectionTitle.jsx";
 
 const questions = [
   { question: "What can VisitFlow do today?", answer: "The current app supports appointment requests and review, visitor records, digital QR passes, PDF pass generation, and security check-in/check-out logs." },
-  { question: "Does every visitor need an account?", answer: "The current appointment request flow uses a signed-in visitor account. A no-account invitation flow is not available yet." },
+  { question: "How do I request a visit to a company?", answer: "Search for the company in the public directory, choose Request a visit, then sign in or create a visitor account. Pick your date and time and explain the purpose. The company reviews the request and an approved pass appears in your account." },
+  { question: "What if I cannot find the company?", answer: "Ask your host or the company reception to share its VisitFlow invite link. The company must register and activate its workspace before it appears in the directory." },
   { question: "How are pass emails sent?", answer: "Pass and OTP email delivery uses the configured Brevo integration. Delivery needs valid provider credentials and sender configuration." },
   { question: "Can one organization manage multiple branches?", answer: "Branch-level management is not part of the current product yet. Organization settings and branch support are tracked in the implementation roadmap." },
   { question: "Is subscription billing available?", answer: "No billing plans or payment flow are currently configured. Pricing and payment options should be added only after the business rules and provider are selected." }

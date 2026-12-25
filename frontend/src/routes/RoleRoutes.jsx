@@ -1,13 +1,10 @@
 import { Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "../store/slices/authSlice.js";
 
 const RoleRoute = ({ children, allowedRoles }) => {
 
-  let user = null;
-  try {
-    user = JSON.parse(localStorage.getItem("user") || "null");
-  } catch {
-    localStorage.removeItem("user");
-  }
+  const user = useSelector(selectCurrentUser);
 
   /* NO USER */
 

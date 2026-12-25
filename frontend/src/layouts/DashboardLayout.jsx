@@ -1,571 +1,138 @@
-import { useState } from "react";
-
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, Outlet, matchPath, useLocation } from "react-router-dom";
 import {
-  Outlet,
-  Link,
-  useLocation,
-  matchPath
-} from "react-router-dom";
-
-import {
-  FiMenu,
-  FiX,
-  FiHome,
-  FiUsers,
-  FiBriefcase,
-  FiLogOut,
-  FiUserPlus,
-  FiCreditCard,
-  FiLogIn,
-  FiClipboard,
-  FiCalendar,
-  FiLogOut as FiExit
+  FiBriefcase, FiCalendar, FiCreditCard, FiHome, FiLogIn,
+  FiLogOut, FiMoreHorizontal, FiUser, FiUserPlus, FiUsers, FiClipboard, FiSettings,
 } from "react-icons/fi";
-
-const DashboardLayout = () => {
-
-  const location = useLocation();
-
-  const [openSidebar, setOpenSidebar] = useState(false);
-
-  const user = (() => {
-    try { return JSON.parse(localStorage.getItem("user") || "null"); }
-    catch { return null; }
-  })();
-
-  let links = [];
-
-  /* visitor */
-
-  if (user?.role === "visitor") {
-
-    links = [
-
-      {
-        name: "Dashboard",
-        path: "/dashboard",
-        icon: <FiHome />
-      },
-
-      {
-        name: "Create Organization",
-        path: "/create-organization",
-        icon: <FiBriefcase />
-      },
-
-      {
-        name: "Create Request",
-        path: "/dashboard/create-appointment",
-        icon: <FiCalendar />
-      },
-
-      {
-        name: "My Requests",
-        path: "/dashboard/appointments",
-        icon: <FiBriefcase />
-      },
-
-      {
-        name: "Passes",
-        path: "/dashboard/passes",
-        icon: <FiCreditCard />
-      }
-
-    ];
-
-  }
-
-  /* admin */
-
-  if (user?.role === "admin") {
-
-    links = [
-
-      {
-        name: "Dashboard",
-        path: "/dashboard/admin",
-        icon: <FiHome />
-      },
-
-      {
-        name: "Manage Users",
-        path: "/dashboard/manage-users",
-        icon: <FiUsers />
-      },
-
-      {
-        name: "Create Staff",
-        path: "/dashboard/create-staff",
-        icon: <FiUserPlus />
-      },
-      {
-        name: "Visitors",
-        path: "/dashboard/visitors",
-        icon: <FiUsers />
-      },
-
-      {
-        name: "Appointments",
-        path: "/dashboard/appointments",
-        icon: <FiCalendar />
-      },
-
-      {
-        name: "Passes",
-        path: "/dashboard/passes",
-        icon: <FiCreditCard />
-      },
-      {
-        name: "Check Logs",
-        path: "/dashboard/check-logs",
-        icon: <FiClipboard />
-      }
-
-    ];
-
-  }
-
-  /* employee */
-
-  if (user?.role === "employee") {
-
-    links = [
-
-      {
-        name: "Dashboard",
-        path: "/dashboard/employee",
-        icon: <FiHome />
-      },
-
-      {
-        name: "Visitors",
-        path: "/dashboard/visitors",
-        icon: <FiUsers />
-      },
-
-      {
-        name: "Appointments",
-        path: "/dashboard/appointments",
-        icon: <FiCalendar />
-      },
-
-      {
-        name: "Passes",
-        path: "/dashboard/passes",
-        icon: <FiCreditCard />
-      }
-
-    ];
-
-  }
-
-  /* security */
-
-  if (user?.role === "security") {
-
-    links = [
-
-      {
-        name: "Dashboard",
-        path: "/dashboard/security",
-        icon: <FiHome />
-      },
-
-      {
-        name: "Check-In",
-        path: "/dashboard/check-in",
-        icon: <FiLogIn />
-      },
-
-      {
-        name: "Check-Out",
-        path: "/dashboard/check-out",
-        icon: <FiExit />
-      },
-      {
-        name: "Check Logs",
-        path: "/dashboard/check-logs",
-        icon: <FiClipboard />
-      }
-
-    ];
-
-  }
-
-  const logoutHandler = () => {
-
-    localStorage.removeItem("token");
-
-    localStorage.removeItem("user");
-
-    window.location.href = "/login";
-
-  };
-
-  const activeLink = links.find((link) =>
-    matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname)
-  );
-  const pageTitle = activeLink?.name || "Dashboard";
-
-  return (
-
-    <div className="
-      min-h-screen
-      bg-[#030712]
-      text-white
-      flex
-    ">
-
-      {openSidebar && (
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={() => setOpenSidebar(false)}
-          className="fixed inset-0 z-40 bg-slate-950/70 lg:hidden"
-        />
-      )}
-
-      {/* sidebar */}
-
-      <aside className={`
-
-        fixed
-        top-0
-        left-0
-        z-50
-
-        min-h-screen
-
-        w-[280px]
-
-        bg-slate-950/95
-
-        backdrop-blur-xl
-
-        border-r
-        border-white/10
-
-        p-6
-
-        flex
-        flex-col
-        shrink-0
-        transition-all
-        duration-300
-
-        ${openSidebar
-          ? "translate-x-0"
-          : "-translate-x-full"
-        }
-
-        lg:translate-x-0
-
-      `}>
-
-        {/* logo */}
-
-        <div className="
-          flex
-          items-center
-          justify-between
-          mb-12
-        ">
-
-          <div className="
-            flex
-            items-center
-            gap-3
-          ">
-
-            <div className="
-              w-12
-              h-12
-
-              rounded-2xl
-
-              bg-indigo-600
-
-              flex
-              items-center
-              justify-center
-
-              text-2xl
-              font-bold
-            ">
-
-              V
-
-            </div>
-
-            <div>
-
-              <h2 className="
-                text-2xl
-                font-bold
-              ">
-
-                VisitFlow
-
-              </h2>
-
-              <p className="
-                text-sm
-                text-slate-400
-              ">
-
-                Dashboard
-
-              </p>
-
-            </div>
-
-          </div>
-
-          <button
-            onClick={() =>
-              setOpenSidebar(false)
-            }
-            className="
-              lg:hidden
-              text-2xl
-            "
-          >
-
-            <FiX />
-
-          </button>
-
-        </div>
-
-        {/* links */}
-
-        <nav className="
-          flex
-          flex-col
-          gap-3
-          overflow-y-auto
-        ">
-
-          {
-            links.map((link, index) => (
-
-              <Link
-                key={index}
-                to={link.path}
-                onClick={() => setOpenSidebar(false)}
-                aria-current={matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname) ? "page" : undefined}
-                className={`
-
-                  h-[58px]
-
-                  px-5
-
-                  rounded-2xl
-
-                  flex
-                  items-center
-
-                  gap-4
-
-                  text-base
-
-                  transition-all
-                  duration-300
-
-                  ${matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname)
-
-                    ? "bg-indigo-600 text-white"
-
-                    : "hover:bg-white/5 text-slate-300"
-
-                  }
-
-                `}
-              >
-
-                <span className="
-                  text-2xl
-                ">
-
-                  {link.icon}
-
-                </span>
-
-                {link.name}
-
-              </Link>
-
-            ))
-          }
-
-        </nav>
-
-        {/* user */}
-
-        <div className="
-          mt-auto
-          border-t
-          border-white/10
-          pt-6
-        ">
-
-          <div className="mb-6">
-
-            <h3 className="
-              text-lg
-              font-semibold
-            ">
-
-              {user?.name}
-
-            </h3>
-
-            <p className="
-              text-sm
-              text-slate-400
-            ">
-
-              {user?.email}
-
-            </p>
-
-          </div>
-
-          <button
-            onClick={logoutHandler}
-            className="
-
-              w-full
-              h-[58px]
-
-              rounded-2xl
-
-              bg-red-500/10
-              hover:bg-red-500/20
-
-              border
-              border-red-500/20
-
-              flex
-              items-center
-              justify-center
-
-              gap-3
-
-              text-red-400
-
-              transition-all
-              duration-300
-
-            "
-          >
-
-            <FiLogOut />
-
-            Logout
-
-          </button>
-
-        </div>
-
-      </aside>
-
-      {/* main */}
-
-      <div className="
-        flex-1
-        lg:ml-[280px]
-        min-w-0
-      ">
-
-        {/* header */}
-
-        <header className="
-
-          h-[90px]
-
-          px-6
-          lg:px-10
-
-          border-b
-          border-white/10
-
-          bg-slate-950/70
-
-          backdrop-blur-xl
-
-          flex
-          items-center
-          justify-between
-
-          sticky
-          top-0
-          z-40
-
-        ">
-
-          <div className="
-            flex
-            items-center
-            gap-4
-          ">
-
-            <button
-              onClick={() =>
-                setOpenSidebar(true)
-              }
-              className="
-                lg:hidden
-                text-3xl
-              "
-            >
-
-              <FiMenu />
-
-            </button>
-
-            <div>
-
-              <h2 className="
-                text-2xl
-                font-bold
-              ">
-
-                {pageTitle}
-
-              </h2>
-
-              <p className="
-                text-slate-400
-              ">
-
-                Welcome back{user?.name ? `, ${user.name}` : ""}. Manage your workspace here.
-
-              </p>
-
-            </div>
-
-          </div>
-
-        </header>
-
-        {/* CONTENT */}
-
-        <main className="
-          p-6
-          lg:p-10
-        ">
-
-          <Outlet />
-
-        </main>
-
-      </div>
-
-    </div>
-
-  );
-
+import { useAuth } from "../context/AuthContext.jsx";
+import { setMoreMenuOpen, toggleMoreMenu } from "../store/slices/dashboardUiSlice.js";
+import { prefetchDashboardRoute } from "../utils/prefetchDashboardRoute.js";
+
+const roleLinks = {
+  visitor: [
+    { section: "Overview", name: "Dashboard", path: "/dashboard", icon: <FiHome /> },
+    { section: "Visits", name: "Create request", path: "/dashboard/create-appointment", icon: <FiCalendar /> },
+    { section: "Visits", name: "My requests", path: "/dashboard/appointments", icon: <FiClipboard /> },
+    { section: "Visits", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
+    { section: "Account", name: "Organization", path: "/create-organization", icon: <FiBriefcase /> },
+    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
+  ],
+  admin: [
+    { section: "Overview", name: "Dashboard", path: "/dashboard/admin", icon: <FiHome /> },
+    { section: "People", name: "Manage users", path: "/dashboard/manage-users", icon: <FiUsers /> },
+    { section: "People", name: "Create staff", path: "/dashboard/create-staff", icon: <FiUserPlus /> },
+    { section: "People", name: "Organization settings", path: "/dashboard/organization-settings", icon: <FiSettings /> },
+    { section: "Operations", name: "Visitors", path: "/dashboard/visitors", icon: <FiUsers /> },
+    { section: "Operations", name: "Appointments", path: "/dashboard/appointments", icon: <FiCalendar /> },
+    { section: "Operations", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
+    { section: "Operations", name: "Check logs", path: "/dashboard/check-logs", icon: <FiClipboard /> },
+    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
+  ],
+  employee: [
+    { section: "Overview", name: "Dashboard", path: "/dashboard/employee", icon: <FiHome /> },
+    { section: "Workspace", name: "Visitors", path: "/dashboard/visitors", icon: <FiUsers /> },
+    { section: "Workspace", name: "Appointments", path: "/dashboard/appointments", icon: <FiCalendar /> },
+    { section: "Workspace", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
+    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
+  ],
+  security: [
+    { section: "Overview", name: "Dashboard", path: "/dashboard/security", icon: <FiHome /> },
+    { section: "Access control", name: "Check-in", path: "/dashboard/check-in", icon: <FiLogIn /> },
+    { section: "Access control", name: "Check-out", path: "/dashboard/check-out", icon: <FiLogOut /> },
+    { section: "Access control", name: "Check logs", path: "/dashboard/check-logs", icon: <FiClipboard /> },
+    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
+  ],
 };
 
-export default DashboardLayout;
+const mobilePrimaryNames = {
+  visitor: ["Dashboard", "Create request", "My requests", "Passes"],
+  admin: ["Dashboard", "Visitors", "Appointments", "Passes"],
+  employee: ["Dashboard", "Visitors", "Appointments", "Passes"],
+  security: ["Dashboard", "Check-in", "Check-out", "Check logs"],
+};
+
+const mobileLabels = {
+  Dashboard: "Home",
+  "Create request": "Request",
+  "My requests": "Requests",
+  Visitors: "Visitors",
+  Appointments: "Visits",
+  Passes: "Passes",
+  "Check-in": "Check-in",
+  "Check-out": "Check-out",
+  "Check logs": "Logs",
+};
+
+export default function DashboardLayout() {
+  const location = useLocation();
+  const dispatch = useDispatch();
+  const { user, logout } = useAuth();
+  const moreOpen = useSelector((state) => state.dashboardUi.moreMenuOpen);
+  useEffect(() => {
+    dispatch(setMoreMenuOpen(false));
+  }, [dispatch, location.pathname]);
+  const links = roleLinks[user?.role] || [];
+  const isActive = (link) => matchPath({ path: link.path, end: link.name === "Dashboard" }, location.pathname) !== null;
+  const navGroups = links.reduce((groups, link) => {
+    const existing = groups.find((group) => group.section === link.section);
+    if (existing) existing.links.push(link);
+    else groups.push({ section: link.section, links: [link] });
+    return groups;
+  }, []);
+  const primaryNames = mobilePrimaryNames[user?.role] || [];
+  const mobileLinks = primaryNames.map((name) => links.find((link) => link.name === name)).filter(Boolean);
+  const moreLinks = links.filter((link) => !primaryNames.includes(link.name));
+  const moreActive = moreLinks.some((link) => isActive(link));
+  const activeLink = links.find(isActive);
+  const pageTitle = activeLink?.name || "Dashboard";
+  const initials = (user?.name || "User").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+
+  const logoutHandler = () => {
+    logout();
+    window.location.href = "/login";
+  };
+
+  return <div className="min-h-screen bg-[#080b14] text-white">
+    {moreOpen && <button type="button" aria-label="Close more navigation" onClick={() => dispatch(setMoreMenuOpen(false))} className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" />}
+
+    <aside className="fixed inset-y-0 left-0 z-50 hidden h-dvh w-[276px] flex-col border-r border-white/[0.07] bg-[#0b0f19] shadow-2xl shadow-black/30 lg:flex">
+      <div className="flex h-[86px] shrink-0 items-center border-b border-white/[0.06] px-5">
+        <Link to={user?.role === "visitor" ? "/dashboard" : `/dashboard/${user?.role || "admin"}`} className="flex items-center gap-3 rounded-xl focus-visible:outline-indigo-400">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-lg font-bold shadow-lg shadow-indigo-950/40">V</span>
+          <span><span className="block text-base font-semibold tracking-tight text-white">VisitFlow</span><span className="mt-0.5 block text-[11px] capitalize text-slate-500">{user?.role || "Workspace"} workspace</span></span>
+        </Link>
+      </div>
+      <nav aria-label="Dashboard navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        {navGroups.map(({ section, links: sectionLinks }) => <div key={section}><p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">{section}</p><div className="space-y-1">{sectionLinks.map((link) => {
+          const active = isActive(link);
+          return <Link key={link.path} to={link.path} onMouseEnter={() => { void prefetchDashboardRoute(link.path); }} onFocus={() => { void prefetchDashboardRoute(link.path); }} aria-current={active ? "page" : undefined} className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition ${active ? "bg-indigo-600 text-white shadow-lg shadow-indigo-950/30" : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[17px] transition ${active ? "bg-white/10 text-white" : "text-slate-500 group-hover:text-indigo-300"}`}>{link.icon}</span><span className="flex-1">{link.name}</span>{active && <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,.7)]" />}</Link>;
+        })}</div></div>)}
+      </nav>
+      <div className="shrink-0 border-t border-white/[0.06] p-3">
+        <div className="mb-2 flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-indigo-400/20 bg-indigo-500/10 text-xs font-semibold text-indigo-200">{initials}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-200">{user?.name || "Workspace user"}</p><p className="mt-1 truncate text-[10px] text-slate-500">{user?.email || user?.role || "Signed in"}</p></div><span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" title="Signed in" /></div>
+        <button type="button" onClick={logoutHandler} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium text-slate-400 transition hover:bg-red-500/[0.08] hover:text-red-300"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.04] text-base"><FiLogOut /></span>Sign out</button>
+      </div>
+    </aside>
+
+    <div className="min-w-0 lg:ml-[276px]">
+      <header className="sticky top-0 z-30 flex min-h-[68px] items-center justify-between border-b border-white/[0.07] bg-[#0b0f19]/90 px-4 backdrop-blur-xl sm:min-h-[76px] sm:px-6 xl:px-8">
+        <div className="min-w-0"><p className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-indigo-300 sm:text-[10px]">{user?.role || "Workspace"}</p><h1 className="mt-0.5 truncate text-base font-semibold text-white sm:text-lg">{pageTitle}</h1></div>
+        <Link to="/dashboard/profile" aria-label="Open your profile and account settings" className="group flex min-w-0 items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] p-1.5 transition hover:border-indigo-400/20 hover:bg-indigo-500/[0.05] sm:gap-3 sm:px-3 sm:py-2"><span className="hidden min-w-0 text-right sm:block"><span className="block max-w-32 truncate text-xs font-medium text-slate-200">{user?.name || "Your profile"}</span><span className="mt-1 block text-[10px] capitalize text-slate-500">{user?.role || "Account"}</span></span><span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-500/10 text-[11px] font-semibold text-indigo-200 ring-1 ring-indigo-400/20 transition group-hover:bg-indigo-500/20 sm:h-10 sm:w-10"><FiUser />{user?.isActive !== false && <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0b0f19] bg-emerald-400" />}</span></Link>
+      </header>
+      <main className="mx-auto max-w-[1500px] p-3 pb-28 sm:p-6 sm:pb-28 lg:pb-8 xl:p-8"><Outlet /></main>
+    </div>
+
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-[#0b0f19]/95 px-1 pt-2 shadow-[0_-12px_32px_rgba(0,0,0,.35)] backdrop-blur-xl lg:hidden" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.5rem)" }}>
+      <div className="mx-auto flex max-w-xl items-stretch justify-around">
+        {mobileLinks.map((link) => {
+          const active = isActive(link);
+          return <Link key={link.path} to={link.path} onTouchStart={() => { void prefetchDashboardRoute(link.path); }} onClick={() => dispatch(setMoreMenuOpen(false))} aria-label={link.name} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition ${active ? "text-indigo-300" : "text-slate-500 hover:text-slate-200"}`}><span className={`grid h-8 w-12 place-items-center rounded-xl text-[19px] transition ${active ? "bg-indigo-500/10" : ""}`}>{link.icon}</span><span className={`max-w-full truncate px-1 text-[9px] font-medium ${active ? "text-indigo-200" : "text-slate-500"}`}>{mobileLabels[link.name] || link.name}</span></Link>;
+        })}
+        <button type="button" aria-expanded={moreOpen} aria-label="More navigation and account" onClick={() => dispatch(toggleMoreMenu())} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition ${moreOpen || moreActive ? "text-indigo-300" : "text-slate-500 hover:text-slate-200"}`}><span className={`grid h-8 w-12 place-items-center rounded-xl text-[20px] ${moreOpen || moreActive ? "bg-indigo-500/10" : ""}`}><FiMoreHorizontal /></span><span className="text-[9px] font-medium">More</span></button>
+      </div>
+    </nav>
+
+    {moreOpen && <section aria-label="More pages and account" className="fixed left-3 right-3 z-[60] rounded-2xl border border-white/[0.09] bg-[#111724] p-3 shadow-2xl shadow-black/50 lg:hidden" style={{ bottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}><div className="mb-2 flex items-center gap-3 rounded-xl bg-white/[0.03] p-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-500/10 text-xs font-semibold text-indigo-200">{initials}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-slate-200">{user?.name || "Workspace user"}</span><span className="mt-0.5 block truncate text-[10px] capitalize text-slate-500">{user?.role || "Signed in"}</span></span><button type="button" onClick={logoutHandler} className="rounded-lg border border-rose-400/10 px-3 py-2 text-[10px] font-semibold text-rose-300">Sign out</button></div>{moreLinks.length > 0 && <><p className="px-2 pb-2 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">More pages</p><div className="grid grid-cols-2 gap-2">{moreLinks.map((link) => <Link key={link.path} to={link.path} onTouchStart={() => { void prefetchDashboardRoute(link.path); }} onMouseEnter={() => { void prefetchDashboardRoute(link.path); }} onClick={() => dispatch(setMoreMenuOpen(false))} aria-current={isActive(link) ? "page" : undefined} className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-xs font-medium transition ${isActive(link) ? "border-indigo-400/20 bg-indigo-500/10 text-indigo-200" : "border-white/[0.05] text-slate-300 hover:bg-white/[0.04]"}`}><span className="text-base text-indigo-300">{link.icon}</span>{link.name}</Link>)}</div></>}</section>}
+  </div>;
+}

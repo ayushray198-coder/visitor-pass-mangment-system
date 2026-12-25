@@ -11,9 +11,9 @@ import {
 
 import GlassCard from "../components/common/GlassCard.jsx";
 
-import axiosInstance from "../api/axios.js";
-
 import toast from "react-hot-toast";
+import { useVerifyOtp } from "../hooks/auth/useVerifyOtp.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const VerifyOtp = () => {
 
@@ -21,13 +21,15 @@ const VerifyOtp = () => {
 
     const location = useLocation();
 
-    const email = location.state?.email || new URLSearchParams(location.search).get("email") || "";
+    const email = location.state?.email || sessionStorage.getItem("pending-signup-email") || "";
+    const organizationId = location.state?.organizationId || new URLSearchParams(location.search).get("organizationId") || "";
 
     const [otp, setOtp] =
         useState("");
 
-    const [loading, setLoading] =
-        useState(false);
+    const verifyOtp = useVerifyOtp();
+    const auth = useAuth();
+    const loading = verifyOtp.isPending;
 
     const handleVerify =
         async (e) => {
@@ -42,43 +44,17 @@ const VerifyOtp = () => {
 
             try {
 
-                setLoading(true);
-
-                const response =
-                    await axiosInstance.post(
-
-                        "/auth/verify-otp",
-
-                        {
-                            email,
-                            otp
-                        }
-
-                    );
-
-                localStorage.setItem(
-
-                    "token",
-
-                    response.data.data.token
-
-                );
-
-                localStorage.setItem(
-
-                    "user",
-
-                    JSON.stringify(
-                        response.data.data
-                    )
-
-                );
+                const response = await verifyOtp.mutateAsync({ email, otp });
+                sessionStorage.removeItem("pending-signup-email");
+                auth.login(response.data);
 
                 toast.success(
-                    response.data.message
+                    response.message
                 );
 
-                navigate("/dashboard");
+                navigate(organizationId && response.data.role === "visitor"
+                    ? `/dashboard/create-appointment?organizationId=${encodeURIComponent(organizationId)}`
+                    : "/dashboard");
 
             } catch (error) {
 
@@ -89,11 +65,6 @@ const VerifyOtp = () => {
                     "OTP verification failed"
 
                 );
-
-            } finally {
-
-                setLoading(false);
-
             }
 
         };

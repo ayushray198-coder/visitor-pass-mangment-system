@@ -1,523 +1,62 @@
-import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FiCalendar, FiShield, FiUsers } from "react-icons/fi";
+import { ActivityList, DashboardHeading, DashboardSection, MetricChart, StatCard, StatusBreakdown } from "../../components/dashboard/DashboardUI.jsx";
+import { useAppointments } from "../../hooks/appointments/useAppointments.js";
+import { useDashboardAnalytics } from "../../hooks/analytics/useDashboardAnalytics.js";
+import { usePasses } from "../../hooks/passes/usePasses.js";
 
-import {
-  FiUsers,
-  FiCalendar,
-  FiShield
-} from "react-icons/fi";
+export default function EmployeeDashboard() {
+  const analyticsQuery = useDashboardAnalytics();
+  const appointmentsQuery = useAppointments({ page: 1, limit: 5 });
+  const passesQuery = usePasses({ page: 1, limit: 5 });
+  const analytics = analyticsQuery.data?.data || { totalVisitors: 0, totalAppointments: 0, totalCheckIns: 0 };
+  const appointments = appointmentsQuery.data?.data || [];
+  const appointmentSummary = { pending: 0, approved: 0, rejected: 0, ...appointmentsQuery.data?.summary };
+  const passSummary = { active: 0, used: 0, expired: 0, ...passesQuery.data?.summary };
+  const loading = analyticsQuery.isLoading || appointmentsQuery.isLoading || passesQuery.isLoading;
 
-import GlassCard from "../../components/common/GlassCard.jsx";
-
-import SearchFilter from "../../components/common/SearchFilter.jsx";
-
-import axiosInstance from "../../api/axios.js";
-
-import toast from "react-hot-toast";
-
-const EmployeeDashboard = () => {
-
-  const [analytics, setAnalytics] =
-    useState({
-
-      totalVisitors: 0,
-
-      totalAppointments: 0,
-
-      totalActivePasses: 0
-
-    });
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [search, setSearch] =
-    useState("");
-
-  const [filter, setFilter] =
-    useState("all");
-
-  useEffect(() => {
-
-    const fetchAnalytics =
-      async () => {
-
-        try {
-
-          const token =
-            localStorage.getItem(
-              "token"
-            );
-
-          const response =
-            await axiosInstance.get(
-
-              "/analytics/dashboard",
-
-              {
-                headers: {
-                  Authorization:
-                    `Bearer ${token}`
-                }
-              }
-
-            );
-
-          setAnalytics({
-
-            totalVisitors:
-
-              response.data.data
-                .totalVisitors || 0,
-
-            totalAppointments:
-
-              response.data.data
-                .totalAppointments || 0,
-
-            totalActivePasses:
-
-              response.data.data
-                .totalCheckIns || 0
-
-          });
-
-        } catch (error) {
-
-          toast.error(
-
-            error.response?.data
-              ?.message ||
-
-            "Failed to load dashboard"
-
-          );
-
-        } finally {
-
-          setLoading(false);
-
-        }
-
-      };
-
-    fetchAnalytics();
-
-  }, []);
-
-  /* stats */
-
-  const stats = [
-
-    {
-      title: "Appointments",
-      value: analytics.totalAppointments,
-      icon: <FiCalendar />,
-      type: "appointments"
-    },
-
-    {
-      title: "Visitors",
-      value: analytics.totalVisitors,
-      icon: <FiUsers />,
-      type: "visitors"
-    },
-
-    {
-      title: "Active Passes",
-      value: analytics.totalActivePasses,
-      icon: <FiShield />,
-      type: "passes"
-    }
-
+  const chartData = [
+    { name: "Visitors", value: analytics.totalVisitors },
+    { name: "Appointments", value: analytics.totalAppointments },
+    { name: "Access log records", value: analytics.totalActivePasses },
   ];
-
-  /* filtered stats */
-
-  const filteredStats =
-    stats.filter((item) => {
-
-      const matchesSearch =
-
-        item.title
-          .toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          );
-
-      const matchesFilter =
-
-        filter === "all"
-
-        ||
-
-        item.type === filter;
-
-      return (
-        matchesSearch &&
-        matchesFilter
-      );
-
-    });
-
-  return (
-
-    <div className="
-      flex
-      flex-col
-      gap-6
-    ">
-
-      {/* hero */}
-
-      <GlassCard className="
-        p-6
-        lg:p-10
-        rounded-2xl
-      ">
-
-        <div>
-
-          <h1 className="
-            text-4xl
-            lg:text-5xl
-            font-bold
-          ">
-
-            Employee Dashboard
-
-          </h1>
-
-          <p className="
-            mt-5
-            text-slate-400
-            leading-8
-            max-w-2xl
-          ">
-
-            Manage visitors,
-            appointments and
-            visitor passes
-            efficiently.
-
-          </p>
-
-        </div>
-
-      </GlassCard>
-
-      {/* search filter */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <SearchFilter
-
-          search={search}
-
-          setSearch={setSearch}
-
-          filter={filter}
-
-          setFilter={setFilter}
-
-          placeholder="
-          Search analytics...
-          "
-
-          options={[
-
-            {
-              label:
-                "All Analytics",
-
-              value:
-                "all"
-            },
-
-            {
-              label:
-                "Visitors",
-
-              value:
-                "visitors"
-            },
-
-            {
-              label:
-                "Appointments",
-
-              value:
-                "appointments"
-            },
-
-            {
-              label:
-                "Active Passes",
-
-              value:
-                "passes"
-            }
-
-          ]}
-
-        />
-
-      </GlassCard>
-
-      {/* STATS */}
-
-      <div className="
-        grid
-        grid-cols-1
-        md:grid-cols-2
-        xl:grid-cols-3
-        gap-6
-      ">
-
-        {
-          filteredStats.map(
-            (item, index) => (
-
-              <GlassCard
-                key={index}
-
-                className="
-                  p-7
-                  rounded-2xl
-                "
-              >
-
-                <div className="
-                  flex
-                  items-center
-                  justify-between
-                ">
-
-                  <div>
-
-                    <p className="
-                      text-slate-400
-                      text-lg
-                    ">
-
-                      {item.title}
-
-                    </p>
-
-                    <h2 className="
-                      mt-4
-                      text-5xl
-                      font-bold
-                    ">
-
-                      {
-                        loading
-
-                        ? "..."
-
-                        : item.value
-                      }
-
-                    </h2>
-
-                  </div>
-
-                  <div className="
-                    w-16
-                    h-16
-
-                    rounded-2xl
-
-                    bg-indigo-500/10
-
-                    border
-                    border-indigo-500/20
-
-                    flex
-                    items-center
-                    justify-center
-
-                    text-3xl
-                    text-indigo-400
-                  ">
-
-                    {item.icon}
-
-                  </div>
-
-                </div>
-
-              </GlassCard>
-
-            )
-          )
-        }
-
-      </div>
-
-      {/* STATUS */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <div>
-
-          <h2 className="
-            text-3xl
-            font-bold
-          ">
-
-            Organization Activity
-
-          </h2>
-
-          <p className="
-            mt-3
-            text-slate-400
-          ">
-
-            Current visitor and
-            appointment activity
-            summary.
-
-          </p>
-
-        </div>
-
-        <div className="
-          mt-10
-
-          grid
-          grid-cols-1
-          md:grid-cols-3
-
-          gap-5
-        ">
-
-          <div className="
-            p-6
-
-            rounded-3xl
-
-            bg-slate-900
-
-            border
-            border-white/10
-          ">
-
-            <p className="
-              text-slate-400
-            ">
-
-              Total Visitors
-
-            </p>
-
-            <h3 className="
-              mt-3
-              text-3xl
-              font-bold
-            ">
-
-              {
-                loading
-
-                ? "..."
-
-                : analytics.totalVisitors
-              }
-
-            </h3>
-
-          </div>
-
-          <div className="
-            p-6
-
-            rounded-3xl
-
-            bg-slate-900
-
-            border
-            border-white/10
-          ">
-
-            <p className="
-              text-slate-400
-            ">
-
-              Appointments
-
-            </p>
-
-            <h3 className="
-              mt-3
-              text-3xl
-              font-bold
-            ">
-
-              {
-                loading
-
-                ? "..."
-
-                : analytics.totalAppointments
-              }
-
-            </h3>
-
-          </div>
-
-          <div className="
-            p-6
-
-            rounded-3xl
-
-            bg-slate-900
-
-            border
-            border-white/10
-          ">
-
-            <p className="
-              text-slate-400
-            ">
-
-              Active Passes
-
-            </p>
-
-            <h3 className="
-              mt-3
-              text-3xl
-              font-bold
-            ">
-
-              {
-                loading
-
-                ? "..."
-
-                : analytics.totalActivePasses
-              }
-
-            </h3>
-
-          </div>
-
-        </div>
-
-      </GlassCard>
-
+  const appointmentStatuses = ["Pending", "Approved", "Rejected"].map((label) => ({ label, value: appointmentSummary[label.toLowerCase()] || 0 }));
+  const passStatuses = ["Active", "Used", "Expired"].map((label) => ({ label, value: passSummary[label.toLowerCase()] || 0 }));
+  const recentAppointments = [...appointments].sort((a, b) => new Date(b.createdAt || b.visitDate) - new Date(a.createdAt || a.visitDate)).slice(0, 4).map((appointment) => ({
+    id: appointment._id,
+    title: appointment.visitor?.name || "Visitor appointment",
+    description: appointment.purpose || "Appointment request",
+    status: appointment.status,
+    date: new Date(appointment.visitDate).toLocaleDateString(),
+  }));
+
+  return <div className="space-y-6">
+    <DashboardHeading eyebrow="TEAM WORKSPACE" title="Your day at a glance." description="Keep visitor records, appointments, and access activity moving smoothly from one place." />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <StatCard title="Visitors" value={loading ? "—" : analytics.totalVisitors.toLocaleString()} icon={<FiUsers />} accent="violet" note="Registered visitors" />
+      <StatCard title="Appointments" value={loading ? "—" : analytics.totalAppointments.toLocaleString()} icon={<FiCalendar />} accent="cyan" note="Recorded appointments" />
+      <StatCard title="Access log records" value={loading ? "—" : analytics.totalActivePasses.toLocaleString()} icon={<FiShield />} accent="emerald" note="Check-in and check-out activity" />
     </div>
-
-  );
-
-};
-
-export default EmployeeDashboard;
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
+      <MetricChart title="Activity overview" description="Compare current visitor, appointment, and access log totals" data={chartData} />
+      <div className="flex flex-col justify-between rounded-3xl border border-white/[0.07] bg-gradient-to-br from-indigo-500/[0.08] via-slate-900/80 to-indigo-500/[0.04] p-6">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">Your workspace</p><h2 className="mt-4 text-2xl font-semibold text-white">Everything in one flow.</h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Review appointment details, update visitor records, and keep access information current.</p></div>
+        <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border border-white/[0.06] bg-slate-950/40 p-4"><p className="text-xs text-slate-500">Visitors on record</p><p className="mt-2 text-xl font-semibold text-white">{loading ? "—" : analytics.totalVisitors.toLocaleString()}</p></div>
+          <div className="rounded-2xl border border-white/[0.06] bg-slate-950/40 p-4"><p className="text-xs text-slate-500">Appointments</p><p className="mt-2 text-xl font-semibold text-white">{loading ? "—" : analytics.totalAppointments.toLocaleString()}</p></div>
+        </div>
+      </div>
+    </div>
+    <div className="grid gap-6 xl:grid-cols-2">
+      <DashboardSection eyebrow="REQUEST PIPELINE" title="Appointments by status" description="Spot pending work and completed decisions.">
+        {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <StatusBreakdown items={appointmentStatuses} />}
+      </DashboardSection>
+      <DashboardSection eyebrow="PASS MANAGEMENT" title="Pass status" description="Current generated pass lifecycle.">
+        {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <StatusBreakdown items={passStatuses} />}
+      </DashboardSection>
+    </div>
+    <DashboardSection eyebrow="LATEST UPDATES" title="Upcoming and recent appointments" description="The latest visitor requests in your organization." action={<Link to="/dashboard/appointments" className="text-sm font-medium text-indigo-300 hover:text-white">View appointments</Link>}>
+      {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <ActivityList items={recentAppointments} emptyTitle="No appointments yet" emptyDescription="New visitor requests will appear here." />}
+    </DashboardSection>
+  </div>;
+}

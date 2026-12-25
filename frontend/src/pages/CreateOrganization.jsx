@@ -6,8 +6,9 @@ import {
 } from "react-icons/fi";
 
 import GlassCard from "../components/common/GlassCard.jsx";
-import axiosInstance from "../api/axios.js";
 import toast from "react-hot-toast";
+import { useCreateOrganization } from "../hooks/organizations/useCreateOrganization.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const CreateOrganization = () => {
 
@@ -15,12 +16,14 @@ const CreateOrganization = () => {
 
   const [formData, setFormData] = useState({
     name: "",
-    logo: ""
+    logo: "",
+    address: "",
+    visitorInstructions: ""
   });
 
-  const [loading, setLoading] = useState(false);
-
-  const token = localStorage.getItem("token");
+  const createOrganization = useCreateOrganization();
+  const auth = useAuth();
+  const loading = createOrganization.isPending;
 
   const handleChange = (e) => {
     setFormData({
@@ -34,26 +37,11 @@ const CreateOrganization = () => {
 
     try {
 
-      setLoading(true);
+      const response = await createOrganization.mutateAsync(formData);
+      const updatedUser = response.data.user;
+      auth.updateUser(updatedUser, true);
 
-      const response = await axiosInstance.post(
-        "/organization/create",
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      const updatedUser = response.data.data.user;
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(updatedUser)
-      );
-
-      toast.success(response.data.message);
+      toast.success(response.message);
 
       navigate("/dashboard/admin");
 
@@ -63,10 +51,6 @@ const CreateOrganization = () => {
         error.response?.data?.message ||
         "Organization creation failed"
       );
-
-    } finally {
-
-      setLoading(false);
 
     }
   };
@@ -221,6 +205,23 @@ const CreateOrganization = () => {
             />
 
           </div>
+
+          <textarea
+            name="address"
+            value={formData.address}
+            onChange={handleChange}
+            maxLength={300}
+            placeholder="Office address (helps visitors identify your location)"
+            className="min-h-20 w-full resize-y rounded-2xl border border-white/10 bg-slate-900/80 px-5 py-4 text-sm text-white outline-none placeholder:text-slate-500 focus:border-indigo-400/40"
+          />
+          <textarea
+            name="visitorInstructions"
+            value={formData.visitorInstructions}
+            onChange={handleChange}
+            maxLength={600}
+            placeholder="Visitor instructions (for example: bring a photo ID and check in at reception)"
+            className="min-h-24 w-full resize-y rounded-2xl border border-white/10 bg-slate-900/80 px-5 py-4 text-sm text-white outline-none placeholder:text-slate-500 focus:border-indigo-400/40"
+          />
 
           {/* BUTTON */}
 

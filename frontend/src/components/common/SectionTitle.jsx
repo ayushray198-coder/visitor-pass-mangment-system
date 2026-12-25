@@ -1,7 +1,14 @@
-const SectionTitle = ({ title, subtitle, }) => {
+import { motion, useReducedMotion } from "framer-motion";
+
+const SectionTitle = ({ title, subtitle }) => {
+  const reduceMotion = useReducedMotion();
   return (
 
-    <div
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.5 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       className="
       w-full
       flex
@@ -52,7 +59,7 @@ const SectionTitle = ({ title, subtitle, }) => {
 
       </p>
 
-    </div>
+    </motion.div>
 
   );
 };

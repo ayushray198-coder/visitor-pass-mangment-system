@@ -16,6 +16,7 @@ const VerifyOtp = lazy(() => import("../pages/VerifyOtp.jsx"));
 const ForgotPassword = lazy(() => import("../pages/ForgotPassword.jsx"));
 const ResetPassword = lazy(() => import("../pages/ResetPassword.jsx"));
 const CreateOrganization = lazy(() => import("../pages/CreateOrganization.jsx"));
+const FindOrganization = lazy(() => import("../pages/FindOrganization.jsx"));
 const NotFound = lazy(() => import("../pages/NotFound.jsx"));
 
 /* LAYOUT */
@@ -34,11 +35,13 @@ const VisitorDashboard = lazy(() => import("../pages/dashboard/VisitorDashboard.
 const AdminDashboard = lazy(() => import("../pages/dashboard/AdminDashboard.jsx"));
 const EmployeeDashboard = lazy(() => import("../pages/dashboard/EmployeeDashboard.jsx"));
 const SecurityDashboard = lazy(() => import("../pages/dashboard/SecurityDashboard.jsx"));
+const Profile = lazy(() => import("../pages/Profile.jsx"));
 
 /* USERS */
 
 const ManageUsers = lazy(() => import("../pages/users/ManageUsers.jsx"));
 const CreateStaff = lazy(() => import("../pages/users/CreateStaff.jsx"));
+const OrganizationSettings = lazy(() => import("../pages/organizations/OrganizationSettings.jsx"));
 
 /* VISITORS */
 
@@ -114,6 +117,8 @@ const AppRoutes = () => {
           path="/reset-password/:token"
           element={<ResetPassword />}
         />
+
+        <Route path="/organizations" element={<FindOrganization />} />
 
         {/* PROTECTED ROUTES */}
 
@@ -193,6 +198,15 @@ const AppRoutes = () => {
               }
             />
 
+          <Route
+            path="profile"
+            element={
+              <RoleRoute allowedRoles={["visitor", "admin", "employee", "security"]}>
+                <Profile />
+              </RoleRoute>
+            }
+          />
+
             {/* USERS */}
 
             <Route
@@ -220,6 +234,8 @@ const AppRoutes = () => {
                 </RoleRoute>
               }
             />
+
+            <Route path="organization-settings" element={<RoleRoute allowedRoles={["admin"]}><OrganizationSettings /></RoleRoute>} />
 
             {/* VISITORS */}
 

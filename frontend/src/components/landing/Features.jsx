@@ -3,6 +3,7 @@ import Container from "../common/Container"
 import SectionTitle from "../common/SectionTitle";
 
 import GlassCard from "../common/GlassCard";
+import Reveal from "../common/Reveal.jsx";
 
 import {
   FiShield,
@@ -21,7 +22,7 @@ const features = [
   {
     icon: <FiUsers />,
     title: "Role Management",
-    desc: "Role-specific workspaces for admins, employees, visitors and security staff."
+    desc: "Visitors find a company and request a visit. Organization teams review requests and manage access."
   },
 
   {
@@ -62,8 +63,8 @@ const Features = () => {
 
           {
             features.map((feature, index) => (
+              <Reveal key={feature.title} className="h-full" delay={index * 0.08}>
               <GlassCard
-                key={index}
                 className="
               p-8
               sm:p-10
@@ -110,6 +111,7 @@ const Features = () => {
                 </p>
 
               </GlassCard>
+              </Reveal>
             ))
           }
 

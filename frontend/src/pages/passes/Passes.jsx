@@ -1,436 +1,65 @@
-import { useCallback, useEffect, useState } from "react";
-
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { FiAlertCircle, FiCheck, FiChevronLeft, FiChevronRight, FiClock, FiCreditCard, FiRefreshCw, FiSearch, FiShield } from "react-icons/fi";
+import { DashboardHeading, DashboardSection, MetricChart, StatCard } from "../../components/dashboard/DashboardUI.jsx";
+import { usePasses } from "../../hooks/passes/usePasses.js";
 
-import GlassCard from "../../components/common/GlassCard.jsx";
+const emptySummary = { total: 0, active: 0, used: 0, expired: 0, revoked: 0, expiringSoon: 0 };
 
-import SearchFilter from "../../components/common/SearchFilter.jsx";
-
-import axiosInstance from "../../api/axios.js";
-
-const Passes = () => {
-
-  const [passes, setPasses] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-
+export default function Passes() {
   const [search, setSearch] = useState("");
-
-  const [filter, setFilter] = useState("all");
-
-  const [error, setError] = useState("");
-
-  const fetchPasses = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axiosInstance.get("/pass", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setPasses(Array.isArray(response.data.data) ? response.data.data : []);
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || "Passes load nahi ho paaye. Dobara try karein.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [committedSearch, setCommittedSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPasses();
-  }, [fetchPasses]);
-
-  const filteredPasses =
-    passes.filter((pass) => {
-
-      const matchesSearch =
-
-        pass.visitorId?.name
-          ?.toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          )
-
-        ||
-
-        pass.passCode
-          ?.toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          );
-
-      const matchesFilter =
-
-        filter === "all"
-
-        ||
-
-        pass.status === filter;
-
-      return (
-        matchesSearch &&
-        matchesFilter
-      );
-
-    });
-
-  return (
-
-    <div className="
-      flex
-      flex-col
-      gap-6
-    ">
-
-      {/* HEADER */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <h1 className="
-          text-4xl
-          font-bold
-        ">
-
-          Passes
-
-        </h1>
-
-        <p className="
-          mt-3
-          text-slate-400
-        ">
-
-          Manage all generated
-          visitor passes.
-
-        </p>
-
-      </GlassCard>
-
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        {[
-          { label: "Total passes", value: passes.length, tone: "text-white" },
-          { label: "Active", value: passes.filter((pass) => pass.status === "active").length, tone: "text-emerald-400" },
-          { label: "Used", value: passes.filter((pass) => pass.status === "used").length, tone: "text-cyan-400" },
-          { label: "Expired", value: passes.filter((pass) => pass.status === "expired").length, tone: "text-rose-400" }
-        ].map((item) => (
-          <GlassCard key={item.label} className="p-5 rounded-2xl">
-            <p className="text-sm text-slate-400">{item.label}</p>
-            <p className={`mt-2 text-3xl font-bold ${item.tone}`}>{item.value}</p>
-          </GlassCard>
-        ))}
-      </div>
-
-      {/* SEARCH FILTER */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <SearchFilter
-
-          search={search}
-
-          setSearch={setSearch}
-
-          filter={filter}
-
-          setFilter={setFilter}
-
-          placeholder="
-          Search passes...
-          "
-
-          options={[
-
-            {
-              label:
-                "All Status",
-
-              value:
-                "all"
-            },
-
-            {
-              label:
-                "Active",
-
-              value:
-                "active"
-            },
-
-            {
-              label:
-                "Used",
-
-              value:
-                "used"
-            },
-
-            {
-              label:
-                "Expired",
-
-              value:
-                "expired"
-            }
-
-          ]}
-
-        />
-
-      </GlassCard>
-
-      {/* PASSES */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        {
-          error ? (
-            <div className="flex flex-col items-start gap-3 text-rose-300" role="alert">
-              <p>{error}</p>
-              <button type="button" onClick={fetchPasses} className="rounded-xl bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500">Try again</button>
-            </div>
-          ) : loading ? (
-
-            <div className="
-              text-slate-400
-            ">
-
-              Loading passes...
-
-            </div>
-
-          ) : filteredPasses.length === 0 ? (
-
-            <div className="
-              text-slate-400
-            ">
-
-              No passes found
-
-            </div>
-
-          ) : (
-
-            <div className="
-              flex
-              flex-col
-              gap-4
-            ">
-
-              {
-                filteredPasses.map(
-                  (pass) => (
-
-                    <div
-                      key={pass._id}
-
-                      className="
-                        flex
-                        flex-col
-                        lg:flex-row
-                        lg:items-center
-                        justify-between
-                        gap-5
-                        p-5
-                        rounded-[24px]
-                        border
-                        border-white/10
-                        bg-white/[0.03]
-                      "
-                    >
-
-                      {/* LEFT */}
-
-                      <div className="
-                        flex
-                        flex-col
-                        gap-3
-                      ">
-
-                        <h2 className="
-                          text-xl
-                          font-semibold
-                        ">
-
-                          {
-                            pass.visitorId?.name
-                          }
-
-                        </h2>
-
-                        <p className="
-                          text-sm
-                          text-slate-400
-                        ">
-
-                          {
-                            pass.visitorId?.email
-                          }
-
-                        </p>
-
-                        <div className="
-                          flex
-                          flex-wrap
-                          gap-6
-                          mt-2
-                        ">
-
-                          <div>
-
-                            <p className="
-                              text-xs
-                              text-slate-500
-                            ">
-
-                              Pass Code
-
-                            </p>
-
-                            <h3 className="
-                              mt-1
-
-                              font-semibold
-
-                              text-indigo-400
-
-                              tracking-wider
-                            ">
-
-                              {
-                                pass.passCode
-                              }
-
-                            </h3>
-
-                          </div>
-
-                          <div>
-
-                            <p className="
-                              text-xs
-                              text-slate-500
-                            ">
-
-                              Valid Till
-
-                            </p>
-
-                            <h3 className="
-                              mt-1
-                              font-semibold
-                            ">
-
-                              {
-                                new Date(
-                                  pass.validTill
-                                ).toLocaleString()
-                              }
-
-                            </h3>
-
-                          </div>
-
-                        </div>
-
-                      </div>
-
-                      {/* RIGHT */}
-
-                      <div className="
-                        flex
-                        items-center
-                        gap-4
-                        flex-wrap
-                      ">
-
-                        <div className={`
-
-                          px-4
-                          py-2
-
-                          rounded-xl
-
-                          text-sm
-                          font-semibold
-
-                          ${pass.status ===
-                            "active"
-
-                            ? "bg-emerald-500/10 text-emerald-400"
-
-                            : pass.status ===
-                              "used"
-
-                              ? "bg-cyan-500/10 text-cyan-400"
-
-                              : "bg-red-500/10 text-red-400"
-                          }
-
-                        `}>
-
-                          {
-                            pass.status
-                          }
-
-                        </div>
-
-                        <Link
-                          to={`/dashboard/passes/${pass._id}`}
-
-                          className="
-                            h-[46px]
-
-                            px-5
-
-                            rounded-xl
-
-                            bg-indigo-600
-                            hover:bg-indigo-700
-
-                            transition-all
-
-                            flex
-                            items-center
-                            justify-center
-                          "
-                        >
-
-                          View Pass
-
-                        </Link>
-
-                      </div>
-
-                    </div>
-
-                  )
-                )
-              }
-
-            </div>
-
-          )
-        }
-
-      </GlassCard>
-
+    const timer = setTimeout(() => { setCommittedSearch(search.trim()); setPage(1); }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const passesQuery = usePasses({ page, limit: 10, search: committedSearch, status });
+  const passes = passesQuery.data?.data || [];
+  const summary = { ...emptySummary, ...passesQuery.data?.summary };
+  const pagination = passesQuery.data?.pagination || { page, limit: 10, total: 0, totalPages: 0 };
+  const loading = passesQuery.isLoading;
+  const error = passesQuery.error?.response?.data?.message || (passesQuery.isError ? "Passes could not be loaded." : "");
+  const fetchPasses = passesQuery.refetch;
+  const loadedAt = passesQuery.dataUpdatedAt;
+
+  const copyCode = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success("Pass code copied");
+    } catch {
+      toast.error("Could not copy pass code");
+    }
+  };
+
+  const chartData = [
+    { name: "Active", value: summary.active },
+    { name: "Used", value: summary.used },
+    { name: "Expired", value: summary.expired },
+    { name: "Revoked", value: summary.revoked },
+  ];
+
+  return <div className="space-y-6">
+    <DashboardHeading eyebrow="ACCESS MANAGEMENT" title="Visitor passes" description="Track issued passes, expiry windows, and current access status." />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><StatCard title="All passes" value={summary.total.toLocaleString()} icon={<FiCreditCard />} note="Generated by your organization" /><StatCard title="Active" value={summary.active.toLocaleString()} icon={<FiShield />} note="Ready for check-in" /><StatCard title="Used" value={summary.used.toLocaleString()} icon={<FiCheck />} accent="cyan" note="Already checked in" /><StatCard title="Expired" value={summary.expired.toLocaleString()} icon={<FiClock />} accent="amber" note="No longer valid" /></div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(280px,0.95fr)]">
+      <MetricChart title="Pass lifecycle" description="Current count by access status" data={chartData} emptyMessage={loading ? "Loading pass status…" : "No passes have been generated yet."} />
+      <div className={`rounded-3xl border p-6 ${summary.expiringSoon ? "border-amber-400/15 bg-gradient-to-br from-amber-500/[0.08] via-slate-900/80 to-slate-900" : "border-white/[0.07] bg-white/[0.025]"}`}><span className={`grid h-10 w-10 place-items-center rounded-xl ${summary.expiringSoon ? "bg-amber-400/10 text-amber-300" : "bg-indigo-500/10 text-indigo-300"}`}><FiAlertCircle /></span><p className={`mt-4 text-xs font-semibold uppercase tracking-[0.16em] ${summary.expiringSoon ? "text-amber-300" : "text-indigo-300"}`}>Expiry watch</p><h2 className="mt-2 text-xl font-semibold text-white">{loading ? "Checking pass dates…" : summary.expiringSoon ? `${summary.expiringSoon} pass${summary.expiringSoon === 1 ? "" : "es"} expiring soon` : "No passes expiring this week"}</h2><p className="mt-2 text-sm leading-6 text-slate-400">Active passes valid through the next seven days are included here. Open a pass to review its details and valid-until time.</p></div>
     </div>
 
-  );
-
-};
-
-export default Passes;
+    <DashboardSection eyebrow="PASS REGISTER" title="Issued passes" description={`${pagination.total.toLocaleString()} pass${pagination.total === 1 ? "" : "es"} match the current filters.`} action={<button type="button" onClick={fetchPasses} disabled={loading} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-medium text-slate-300 hover:bg-white/[0.05] disabled:opacity-50"><FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh</button>}>
+      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_190px]"><label className="relative"><span className="sr-only">Search passes</span><FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search visitor or pass code" className="h-11 w-full rounded-xl border border-white/[0.08] bg-slate-950/60 pl-10 pr-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-500/50" /></label><label><span className="sr-only">Filter pass status</span><select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="h-11 w-full rounded-xl border border-white/[0.08] bg-slate-950/60 px-3 text-sm text-slate-300 outline-none focus:border-indigo-500/50"><option value="all">All statuses</option><option value="active">Active</option><option value="used">Used</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select></label></div>
+      {error ? <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200">{error}<button type="button" onClick={fetchPasses} className="ml-3 text-indigo-300 underline">Retry</button></div> : loading ? <div className="space-y-3">{[0, 1, 2].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-white/[0.04]" />)}</div> : passes.length === 0 ? <div className="rounded-2xl border border-dashed border-white/[0.1] py-12 text-center"><p className="text-sm font-medium text-slate-300">No passes found</p><p className="mt-1 text-xs text-slate-500">Approved appointments will show their passes here.</p></div> : <div className="space-y-3">{passes.map((pass) => {
+        const validTill = new Date(pass.validTill);
+        const expiringSoon = pass.status === "active" && validTill >= new Date(loadedAt) && validTill <= new Date(loadedAt + 7 * 24 * 60 * 60 * 1000);
+        const statusTone = pass.status === "active" ? "border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-300" : pass.status === "used" ? "border-indigo-400/15 bg-indigo-400/[0.06] text-indigo-300" : pass.status === "revoked" ? "border-rose-400/15 bg-rose-400/[0.06] text-rose-300" : "border-slate-400/15 bg-slate-400/[0.06] text-slate-400";
+        return <article key={pass._id} className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-slate-950/30 p-3.5 transition hover:border-indigo-400/15 sm:flex-row sm:items-center"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-500/10 text-indigo-300"><FiCreditCard /></span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-slate-100">{pass.visitorId?.name || "Visitor pass"}</h3><span className={`rounded-full border px-2.5 py-1 text-[10px] capitalize ${statusTone}`}>{pass.status}</span>{expiringSoon && <span className="rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2 py-1 text-[9px] text-amber-300">Expiring soon</span>}</div><p className="mt-1 truncate text-xs text-slate-500">{pass.visitorId?.email || ""}</p><div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-[10px]"><span className="text-slate-500">Code <span className="ml-1 font-mono font-medium tracking-wide text-indigo-300">{pass.passCode}</span></span><span className="text-slate-500">Valid until <span className="ml-1 text-slate-300">{Number.isNaN(validTill.getTime()) ? "Not set" : validTill.toLocaleString()}</span></span></div></div><div className="flex shrink-0 items-center gap-2 self-end sm:self-auto"><div className="grid h-12 w-12 place-items-center rounded-lg bg-white p-1" title="Pass QR preview">{pass.qrCode ? <img src={pass.qrCode} alt={`QR preview for ${pass.passCode}`} className="h-full w-full object-contain" /> : <FiCreditCard className="text-lg text-slate-500" />}</div><button type="button" onClick={() => copyCode(pass.passCode)} className="h-9 rounded-lg border border-white/[0.08] px-3 text-[11px] font-medium text-slate-300 transition hover:bg-white/[0.05]">Copy</button><Link to={`/dashboard/passes/${pass._id}`} className="inline-flex h-9 items-center rounded-lg bg-indigo-600 px-3 text-[11px] font-semibold text-white transition hover:bg-indigo-500">Details</Link></div></article>;
+      })}</div>}
+      {!loading && !error && <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-slate-500">Showing {pagination.total ? (page - 1) * pagination.limit + 1 : 0}–{Math.min(page * pagination.limit, pagination.total)} of {pagination.total}</p><div className="flex items-center gap-2"><button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] text-slate-400 disabled:opacity-30"><FiChevronLeft /></button><span className="min-w-20 text-center text-xs text-slate-400">Page {page} of {Math.max(1, pagination.totalPages)}</span><button type="button" aria-label="Next page" disabled={page >= pagination.totalPages} onClick={() => setPage((current) => current + 1)} className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] text-slate-400 disabled:opacity-30"><FiChevronRight /></button></div></div>}
+    </DashboardSection>
+  </div>;
+}

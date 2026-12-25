@@ -1,520 +1,65 @@
-import { useEffect, useState } from "react";
+import { FiActivity, FiCalendar, FiClock, FiUsers } from "react-icons/fi";
+import { ActivityList, DashboardHeading, DashboardSection, MetricChart, StatCard, StatusBreakdown } from "../../components/dashboard/DashboardUI.jsx";
+import { useAppointments } from "../../hooks/appointments/useAppointments.js";
+import { useCheckLogs } from "../../hooks/checkLogs/useCheckLogs.js";
+import { useDashboardAnalytics } from "../../hooks/analytics/useDashboardAnalytics.js";
 
-import {
-  FiUsers,
-  FiCalendar,
-  FiActivity,
-  FiClock
-} from "react-icons/fi";
+const initialAnalytics = { totalVisitors: 0, totalAppointments: 0, totalCheckIns: 0, pendingAppointments: 0 };
 
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  Tooltip
-} from "recharts";
-
-import GlassCard from "../../components/common/GlassCard.jsx";
-
-import SearchFilter from "../../components/common/SearchFilter.jsx";
-
-import axiosInstance from "../../api/axios.js";
-
-const AdminDashboard = () => {
-
-  const [analytics, setAnalytics] =
-    useState({
-
-      totalVisitors: 0,
-
-      totalAppointments: 0,
-
-      totalCheckIns: 0,
-
-      pendingAppointments: 0
-
-    });
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [search, setSearch] =
-    useState("");
-
-  const [filter, setFilter] =
-    useState("all");
-
-  useEffect(() => {
-
-    const fetchAnalytics =
-      async () => {
-
-        try {
-
-          const token =
-            localStorage.getItem(
-              "token"
-            );
-
-          const response =
-            await axiosInstance.get(
-
-              "/analytics/dashboard",
-
-              {
-                headers: {
-                  Authorization:
-                    `Bearer ${token}`
-                }
-              }
-
-            );
-
-          setAnalytics(
-            response.data.data
-          );
-
-        } catch (error) {
-
-          console.log(error);
-
-        } finally {
-
-          setLoading(false);
-
-        }
-
-      };
-
-    fetchAnalytics();
-
-  }, []);
-
-  /* stats */
+export default function AdminDashboard() {
+  const analyticsQuery = useDashboardAnalytics();
+  const appointmentsQuery = useAppointments({ page: 1, limit: 5 });
+  const logsQuery = useCheckLogs({ page: 1, limit: 5 });
+  const analytics = { ...initialAnalytics, ...analyticsQuery.data?.data };
+  const appointments = appointmentsQuery.data?.data || [];
+  const appointmentSummary = { pending: 0, approved: 0, rejected: 0, ...appointmentsQuery.data?.summary };
+  const logs = logsQuery.data?.data || [];
+  const loading = analyticsQuery.isLoading || appointmentsQuery.isLoading || logsQuery.isLoading;
+  const error = analyticsQuery.error?.response?.data?.message || (analyticsQuery.isError ? "Dashboard analytics could not be loaded." : "");
 
   const stats = [
-
-    {
-      title: "Total Visitors",
-      value: analytics.totalVisitors,
-      icon: <FiUsers />,
-      type: "visitors"
-    },
-
-    {
-      title: "Appointments",
-      value: analytics.totalAppointments,
-      icon: <FiCalendar />,
-      type: "appointments"
-    },
-
-    {
-      title: "Check-Ins",
-      value: analytics.totalCheckIns,
-      icon: <FiActivity />,
-      type: "checkins"
-    },
-
-    {
-      title: "Pending Requests",
-      value: analytics.pendingAppointments,
-      icon: <FiClock />,
-      type: "pending"
-    }
-
+    { title: "Total visitors", value: analytics.totalVisitors, icon: <FiUsers />, accent: "violet", note: "Registered across your organization" },
+    { title: "Appointments", value: analytics.totalAppointments, icon: <FiCalendar />, accent: "cyan", note: "All appointment requests" },
+    { title: "Check-ins recorded", value: analytics.totalCheckIns, icon: <FiActivity />, accent: "emerald", note: "Entry and exit log records" },
+    { title: "Pending requests", value: analytics.pendingAppointments, icon: <FiClock />, accent: "amber", note: "Waiting for a decision" },
   ];
-
-  /* filtered stats */
-
-  const filteredStats =
-    stats.filter((item) => {
-
-      const matchesSearch =
-
-        item.title
-          .toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          );
-
-      const matchesFilter =
-
-        filter === "all"
-
-        ||
-
-        item.type === filter;
-
-      return (
-        matchesSearch &&
-        matchesFilter
-      );
-
-    });
-
-  /* chart data */
-
   const chartData = [
-
-    {
-      name: "Visitors",
-      value: analytics.totalVisitors
-    },
-
-    {
-      name: "Appointments",
-      value: analytics.totalAppointments
-    },
-
-    {
-      name: "CheckIns",
-      value: analytics.totalCheckIns
-    },
-
-    {
-      name: "Pending",
-      value: analytics.pendingAppointments
-    }
-
+    { name: "Visitors", value: analytics.totalVisitors },
+    { name: "Appointments", value: analytics.totalAppointments },
+    { name: "Check-in logs", value: analytics.totalCheckIns },
+    { name: "Pending", value: analytics.pendingAppointments },
   ];
+  const appointmentStatuses = ["Pending", "Approved", "Rejected"].map((label) => ({ label, value: appointmentSummary[label.toLowerCase()] || 0 }));
+  const recentActivity = [
+    ...appointments.map((appointment) => ({ id: `appointment-${appointment._id}`, title: appointment.visitor?.name || "Visitor request", description: appointment.purpose || "Appointment request", status: appointment.status, date: new Date(appointment.createdAt || appointment.visitDate).toLocaleDateString(), sortTime: new Date(appointment.createdAt || appointment.visitDate).getTime() })),
+    ...logs.map((log) => ({ id: `log-${log._id}`, title: log.visitorId?.name || "Visitor access", description: log.checkOutTime ? "Visitor checked out" : "Visitor checked in", status: log.checkOutTime ? "checked out" : "inside", date: new Date(log.checkInTime || log.createdAt).toLocaleDateString(), sortTime: new Date(log.checkInTime || log.createdAt).getTime() })),
+  ].sort((a, b) => b.sortTime - a.sortTime).slice(0, 5);
 
-  return (
-
-    <div className="
-      flex
-      flex-col
-      gap-6
-    ">
-
-      {/* hero */}
-
-      <GlassCard className="
-        p-6
-        lg:p-10
-        rounded-2xl
-      ">
-
-        <div>
-
-          <h1 className="
-            text-4xl
-            lg:text-5xl
-            font-bold
-          ">
-
-            Admin Dashboard
-
-          </h1>
-
-          <p className="
-            mt-5
-            text-slate-400
-            leading-8
-            max-w-2xl
-          ">
-
-            Monitor visitors,
-            appointments and
-            security activity
-            professionally.
-
-          </p>
-
+  return <div className="space-y-6">
+    <DashboardHeading eyebrow="ADMIN CONTROL CENTER" title="Good to have you back." description="A clear view of visitor activity, appointments, and the latest access operations across your organization." />
+    {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</div>}
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map((item) => <StatCard key={item.title} {...item} value={loading ? "—" : item.value.toLocaleString()} />)}</div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.8fr)]">
+      <MetricChart title="Organization snapshot" description="Compare the current recorded totals" data={chartData} />
+      <div className="space-y-6">
+        <div className="rounded-3xl border border-indigo-300/10 bg-gradient-to-br from-indigo-500/[0.13] via-slate-900/80 to-indigo-500/[0.06] p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-200">Operations pulse</p>
+          <p className="mt-5 text-2xl font-semibold text-white">{loading ? "Loading activity…" : analytics.pendingAppointments ? "Requests need attention" : "You’re all caught up"}</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">{loading ? "Fetching your organization metrics." : analytics.pendingAppointments ? `${analytics.pendingAppointments} appointment request${analytics.pendingAppointments === 1 ? " is" : "s are"} waiting for review.` : "There are no pending appointment requests right now."}</p>
+          <div className="mt-6 flex items-center gap-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" /> Dashboard connected</div>
         </div>
-
-      </GlassCard>
-
-      {/* search and filter */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <SearchFilter
-
-          search={search}
-
-          setSearch={setSearch}
-
-          filter={filter}
-
-          setFilter={setFilter}
-
-          placeholder="
-          Search analytics...
-          "
-
-          options={[
-
-            {
-              label:
-                "All Analytics",
-
-              value:
-                "all"
-            },
-
-            {
-              label:
-                "Visitors",
-
-              value:
-                "visitors"
-            },
-
-            {
-              label:
-                "Appointments",
-
-              value:
-                "appointments"
-            },
-
-            {
-              label:
-                "Check-Ins",
-
-              value:
-                "checkins"
-            },
-
-            {
-              label:
-                "Pending",
-
-              value:
-                "pending"
-            }
-
-          ]}
-
-        />
-
-      </GlassCard>
-
-      {/* stats */}
-
-      <div className="
-        grid
-        grid-cols-1
-        md:grid-cols-2
-        xl:grid-cols-4
-        gap-6
-      ">
-
-        {
-          filteredStats.map(
-            (item, index) => (
-
-              <GlassCard
-                key={index}
-
-                className="
-                  p-7
-                  rounded-2xl
-                "
-              >
-
-                <div className="
-                  flex
-                  items-center
-                  justify-between
-                ">
-
-                  <div>
-
-                    <p className="
-                      text-slate-400
-                      text-lg
-                    ">
-
-                      {item.title}
-
-                    </p>
-
-                    <h2 className="
-                      mt-4
-                      text-5xl
-                      font-bold
-                    ">
-
-                      {
-                        loading
-
-                        ? "..."
-
-                        : item.value
-                      }
-
-                    </h2>
-
-                  </div>
-
-                  <div className="
-                    w-16
-                    h-16
-
-                    rounded-2xl
-
-                    bg-indigo-500/10
-
-                    border
-                    border-indigo-500/20
-
-                    flex
-                    items-center
-                    justify-center
-
-                    text-3xl
-                    text-indigo-400
-                  ">
-
-                    {item.icon}
-
-                  </div>
-
-                </div>
-
-              </GlassCard>
-
-            )
-          )
-        }
-
+        <div className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
+          <p className="text-sm font-medium text-slate-300">Quick note</p><p className="mt-2 text-sm leading-6 text-slate-500">The chart summarizes stored totals. Trend reporting can be added when dated analytics are available.</p>
+        </div>
       </div>
-
-      {/* chart */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <div className="
-          mb-8
-        ">
-
-          <h2 className="
-            text-3xl
-            font-bold
-          ">
-
-            Analytics Overview
-
-          </h2>
-
-          <p className="
-            mt-3
-            text-slate-400
-          ">
-
-            Real-time organization
-            analytics summary.
-
-          </p>
-
-        </div>
-
-        <div className="
-        w-full
-          h-[350px]
-          min-w-0
-        ">
-
-          <ResponsiveContainer
-            width="99%"
-            height={350}
-          >
-
-            <BarChart
-        
-              data={chartData}
-            >
-
-              <XAxis
-                dataKey="name"
-              />
-
-              <Tooltip />
-
-              <Bar
-                dataKey="value"
-
-                radius={[
-                  12,
-                  12,
-                  0,
-                  0
-                ]}
-              />
-
-            </BarChart>
-
-          </ResponsiveContainer>
-
-        </div>
-
-      </GlassCard>
-
-      {/* activity */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <div>
-
-          <h2 className="
-            text-3xl
-            font-bold
-          ">
-
-            System Status
-
-          </h2>
-
-          <p className="
-            mt-3
-            text-slate-400
-          ">
-
-            Platform currently
-            running normally.
-
-          </p>
-
-        </div>
-
-        <div className="
-          mt-10
-
-          p-6
-
-          rounded-3xl
-
-          bg-emerald-500/10
-
-          border
-          border-emerald-500/20
-
-          text-emerald-400
-        ">
-
-          All organization
-          services are active.
-
-        </div>
-
-      </GlassCard>
-
     </div>
-
-  );
-
-};
-
-export default AdminDashboard;
+    <div className="grid gap-6 xl:grid-cols-2">
+      <DashboardSection eyebrow="REQUEST PIPELINE" title="Appointment status" description="Keep an eye on requests waiting for a decision.">
+        {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <StatusBreakdown items={appointmentStatuses} />}
+      </DashboardSection>
+      <DashboardSection eyebrow="LATEST UPDATES" title="Recent organization activity" description="The latest appointment and access events.">
+        {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <ActivityList items={recentActivity} emptyTitle="No recent activity" emptyDescription="New requests and access events will appear here." />}
+      </DashboardSection>
+    </div>
+  </div>;
+}

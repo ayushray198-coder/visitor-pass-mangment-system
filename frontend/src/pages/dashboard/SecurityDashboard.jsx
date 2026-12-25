@@ -1,297 +1,48 @@
-import { useState } from "react";
-
-import { Link } from "react-router-dom";
-
-import {
-  FiLogIn,
-  FiLogOut,
-  FiShield
-} from "react-icons/fi";
-
-import GlassCard from "../../components/common/GlassCard.jsx";
-
-import SearchFilter from "../../components/common/SearchFilter.jsx";
-
-const SecurityDashboard = () => {
-
-  const [search, setSearch] =
-    useState("");
-
-  const [filter, setFilter] =
-    useState("all");
-
-  const cards = [
-
-    {
-      title: "Visitor Check-In",
-
-      description:
-        "Verify visitor entry with QR scanner.",
-
-      icon: <FiLogIn />,
-
-      link: "/dashboard/check-in",
-
-      type: "checkin"
-    },
-
-    {
-      title: "Visitor Check-Out",
-
-      description:
-        "Verify visitor exit with QR scanner.",
-
-      icon: <FiLogOut />,
-
-      link: "/dashboard/check-out",
-
-      type: "checkout"
-    }
-
-  ];
-
-  /* filtered cards */
-
-  const filteredCards =
-    cards.filter((card) => {
-
-      const matchesSearch =
-
-        card.title
-          .toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          )
-
-        ||
-
-        card.description
-          .toLowerCase()
-
-          .includes(
-            search.toLowerCase()
-          );
-
-      const matchesFilter =
-
-        filter === "all"
-
-        ||
-
-        card.type === filter;
-
-      return (
-        matchesSearch &&
-        matchesFilter
-      );
-
-    });
-
-  return (
-
-    <div className="
-      flex
-      flex-col
-      gap-6
-    ">
-
-      {/* hero */}
-
-      <GlassCard className="
-        p-6
-        lg:p-10
-        rounded-2xl
-      ">
-
-        <div>
-
-          <h1 className="
-            text-4xl
-            lg:text-5xl
-            font-bold
-          ">
-
-            Security Dashboard
-
-          </h1>
-
-          <p className="
-            mt-5
-            text-slate-400
-            leading-8
-            max-w-2xl
-          ">
-
-            Manage visitor entry
-            and exit securely using
-            QR verification.
-
-          </p>
-
-        </div>
-
-      </GlassCard>
-
-      {/* search filter */}
-
-      <GlassCard className="
-        p-6
-        rounded-2xl
-      ">
-
-        <SearchFilter
-
-          search={search}
-
-          setSearch={setSearch}
-
-          filter={filter}
-
-          setFilter={setFilter}
-
-          placeholder="
-          Search security tools...
-          "
-
-          options={[
-
-            {
-              label:
-                "All Actions",
-
-              value:
-                "all"
-            },
-
-            {
-              label:
-                "Check-In",
-
-              value:
-                "checkin"
-            },
-
-            {
-              label:
-                "Check-Out",
-
-              value:
-                "checkout"
-            }
-
-          ]}
-
-        />
-
-      </GlassCard>
-
-      {/* card */}
-
-      <div className="
-        grid
-        grid-cols-1
-        md:grid-cols-2
-        gap-6
-      ">
-
-        {
-          filteredCards.map(
-            (card, index) => (
-
-              <GlassCard
-                key={index}
-
-                className="
-                  p-6
-                  rounded-2xl
-                "
-              >
-
-                <div className="
-                  w-16
-                  h-16
-
-                  rounded-2xl
-
-                  bg-indigo-500/10
-
-                  border
-                  border-indigo-500/20
-
-                  flex
-                  items-center
-                  justify-center
-
-                  text-3xl
-                  text-indigo-400
-                ">
-
-                  {card.icon}
-
-                </div>
-
-                <h2 className="
-                  mt-8
-                  text-3xl
-                  font-bold
-                ">
-
-                  {card.title}
-
-                </h2>
-
-                <p className="
-                  mt-4
-                  text-slate-400
-                  leading-7
-                ">
-
-                  {card.description}
-
-                </p>
-
-                <Link
-                  to={card.link}
-
-                  className="
-                    mt-8
-
-                    h-[56px]
-
-                    rounded-2xl
-
-                    bg-indigo-600
-                    hover:bg-indigo-700
-
-                    transition-all
-
-                    flex
-                    items-center
-                    justify-center
-
-                    gap-3
-                  "
-                >
-
-                  Open Scanner
-
-                  <FiShield />
-
-                </Link>
-
-              </GlassCard>
-
-            )
-          )
-        }
-
+import { FiArrowUpRight, FiClipboard, FiLogIn, FiLogOut, FiShield } from "react-icons/fi";
+import { ActivityList, DashboardHeading, DashboardSection, MetricChart, QuickLink, StatCard } from "../../components/dashboard/DashboardUI.jsx";
+import { useCheckLogs } from "../../hooks/checkLogs/useCheckLogs.js";
+
+export default function SecurityDashboard() {
+  const logsQuery = useCheckLogs({ page: 1, limit: 6 });
+  const logs = logsQuery.data?.data || [];
+  const summary = { total: 0, inside: 0, completed: 0, ...logsQuery.data?.summary };
+  const loading = logsQuery.isLoading;
+  const error = logsQuery.error?.response?.data?.message || (logsQuery.isError ? "Access activity could not be loaded." : "");
+
+  const inside = summary.inside;
+  const checkedOut = summary.completed;
+
+  return <div className="space-y-6">
+    <DashboardHeading eyebrow="SECURITY OPERATIONS" title="Access control, at a glance." description="Scan visitor passes at entry or exit, then review recorded activity when you need it." />
+    <section className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-900/40 via-slate-900/90 to-indigo-950/30 p-6 sm:p-8">
+      <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-indigo-500/[0.08] blur-3xl" />
+      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-300"><FiShield /></span><div><span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/15 bg-indigo-300/[0.06] px-3 py-1 text-xs font-medium text-indigo-200"><span className="h-1.5 w-1.5 rounded-full bg-indigo-300" /> Scanner station ready</span><h2 className="mt-3 text-xl font-semibold text-white">Keep the entry line moving.</h2><p className="mt-1 max-w-xl text-sm leading-6 text-slate-400">Open a scanner to validate a pass and record a visitor’s movement.</p></div></div>
+        <div className="flex items-center gap-2 text-xs text-slate-500"><span className="hidden h-px w-8 bg-white/10 sm:block" /> Secure access workflow <FiArrowUpRight /></div>
       </div>
-
+    </section>
+    {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</div>}
+    <div className="grid gap-4 sm:grid-cols-3">
+      <StatCard title="Access records" value={loading ? "—" : summary.total.toLocaleString()} icon={<FiClipboard />} note="All recorded check-ins" />
+      <StatCard title="Currently inside" value={loading ? "—" : inside.toLocaleString()} icon={<FiLogIn />} note="Check-in recorded, no check-out yet" />
+      <StatCard title="Checked out" value={loading ? "—" : checkedOut.toLocaleString()} icon={<FiLogOut />} note="Visits with a completed check-out" />
     </div>
-
-  );
-
-};
-
-export default SecurityDashboard;
+    <MetricChart title="Access activity" description="Current visitor presence based on recorded check-in and check-out logs" data={[
+      { name: "Currently inside", value: inside },
+      { name: "Checked out", value: checkedOut },
+    ]} emptyMessage={loading ? "Loading access logs…" : "No access records have been recorded yet."} />
+    <div className="grid gap-4 lg:grid-cols-2">
+      <QuickLink to="/dashboard/check-in" icon={<FiLogIn />} title="Visitor check-in" description="Scan and verify a pass at the entrance" label="Open scanner" />
+      <QuickLink to="/dashboard/check-out" icon={<FiLogOut />} title="Visitor check-out" description="Record a visitor’s departure" label="Open scanner" />
+    </div>
+    <DashboardSection eyebrow="AUDIT TRAIL" title="Recent access activity" description="The latest check-in and check-out records." action={<QuickLink to="/dashboard/check-logs" icon={<FiClipboard />} title="Check logs" description="Browse access history" />}>
+      {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <ActivityList items={[...logs].sort((a, b) => new Date(b.checkInTime || b.createdAt) - new Date(a.checkInTime || a.createdAt)).slice(0, 6).map((log) => ({
+        id: log._id,
+        title: log.visitorId?.name || "Visitor",
+        description: log.checkOutTime ? "Checked out" : "Currently inside",
+        status: log.checkOutTime ? "checked out" : "inside",
+        date: new Date(log.checkOutTime || log.checkInTime || log.createdAt).toLocaleString(),
+      }))} emptyTitle="No access activity yet" emptyDescription="Scanned visitor passes will be listed here." />}
+    </DashboardSection>
+  </div>;
+}

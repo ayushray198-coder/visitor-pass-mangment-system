@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import {
+  useLocation,
   useNavigate,
   Link
 } from "react-router-dom";
@@ -14,13 +15,14 @@ import {
 
 import GlassCard from "../components/common/GlassCard.jsx";
 
-import axiosInstance from "../api/axios.js";
-
 import toast from "react-hot-toast";
+import { useRegister } from "../hooks/auth/useRegister.js";
 
 const Signup = () => {
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const organizationId = new URLSearchParams(location.search).get("organizationId") || "";
 
   const [formData, setFormData] =
     useState({
@@ -37,8 +39,8 @@ const Signup = () => {
 
     });
 
-  const [loading, setLoading] =
-    useState(false);
+  const signup = useRegister();
+  const loading = signup.isPending;
 
   const handleChange = (e) => {
 
@@ -74,8 +76,6 @@ const Signup = () => {
 
       try {
 
-        setLoading(true);
-
         const data =
           new FormData();
 
@@ -108,35 +108,17 @@ const Signup = () => {
 
         }
 
-        const response =
-          await axiosInstance.post(
-
-            "/auth/signup",
-
-            data,
-
-            {
-              headers: {
-                "Content-Type":
-                  "multipart/form-data"
-              }
-            }
-
-          );
+        const response = await signup.mutateAsync(data);
 
         toast.success(
-          response.data.message
+          response.message
         );
 
-        navigate(
-          "/verify-otp",
-          {
-            state: {
-              email:
-                formData.email
-            }
-          }
-        );
+        sessionStorage.setItem("pending-signup-email", formData.email);
+        const verifyPath = organizationId
+          ? `/verify-otp?organizationId=${encodeURIComponent(organizationId)}`
+          : "/verify-otp";
+        navigate(verifyPath, { state: { email: formData.email, organizationId } });
 
       } catch (error) {
 
@@ -148,11 +130,6 @@ const Signup = () => {
           "Signup failed"
 
         );
-
-      } finally {
-
-        setLoading(false);
-
       }
 
     };
@@ -246,6 +223,8 @@ const Signup = () => {
           platform.
 
         </p>
+
+        {organizationId && <div className="mt-4 w-full rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] px-4 py-3 text-left text-xs leading-5 text-cyan-100">You selected a company. After you verify your email, we will take you straight to its visit request form.</div>}
 
         {/* FORM */}
 

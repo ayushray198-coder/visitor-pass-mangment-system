@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import {
   FiMail,
@@ -10,13 +10,14 @@ import {
 
 import GlassCard from "../components/common/GlassCard.jsx";
 
-import axiosInstance from "../api/axios.js";
-
 import toast from "react-hot-toast";
+import { useLogin } from "../hooks/auth/useLogin.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const Login = () => {
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
 
@@ -25,8 +26,9 @@ const Login = () => {
 
   });
 
-  const [loading, setLoading] =
-    useState(false);
+  const login = useLogin();
+  const auth = useAuth();
+  const loading = login.isPending;
 
   const handleChange = (e) => {
 
@@ -47,50 +49,26 @@ const Login = () => {
 
     try {
 
-      setLoading(true);
-
-      const response =
-        await axiosInstance.post(
-
-          "/auth/login",
-
-          formData
-
-        );
-
-      /* token save krne ke liye */
-
-      localStorage.setItem(
-
-        "token",
-
-        response.data.data.token
-
-      );
-
-      /* save user */
-
-      localStorage.setItem(
-
-        "user",
-
-        JSON.stringify(
-          response.data.data
-        )
-
-      );
+      const response = await login.mutateAsync(formData);
+      auth.login(response.data);
 
       toast.success(
 
-        response.data.message
+        response.message
 
       );
+
+      const returnTo = new URLSearchParams(location.search).get("returnTo");
+      if (response.data.role === "visitor" && returnTo?.startsWith("/dashboard/") && !returnTo.startsWith("//")) {
+        navigate(returnTo);
+        return;
+      }
 
       /* ROLE BASED NAVIGATION */
 
       if (
 
-        response.data.data.role
+        response.data.role
         === "admin"
 
       ) {
@@ -103,7 +81,7 @@ const Login = () => {
 
       else if (
 
-        response.data.data.role
+        response.data.role
         === "employee"
 
       ) {
@@ -116,7 +94,7 @@ const Login = () => {
 
       else if (
 
-        response.data.data.role
+        response.data.role
         === "security"
 
       ) {
@@ -135,8 +113,6 @@ const Login = () => {
 
     } catch (error) {
 
-      console.log(error);
-
       toast.error(
 
         error.response?.data
@@ -145,10 +121,6 @@ const Login = () => {
         "Login failed"
 
       );
-
-    } finally {
-
-      setLoading(false);
 
     }
 

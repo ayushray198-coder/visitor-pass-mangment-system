@@ -3,6 +3,7 @@ import Container from "../common/Container"
 import SectionTitle from "../common/SectionTitle";
 
 import GlassCard from "../common/GlassCard";
+import Reveal from "../common/Reveal.jsx";
 
 import {
   FiShield,
@@ -71,8 +72,8 @@ const About = () => {
           {
             cards.map((card, index) => (
 
+              <Reveal key={card.title} className="h-full" delay={index * 0.09}>
               <GlassCard
-                key={index}
                 className="
                 h-full
                 p-10
@@ -140,6 +141,7 @@ const About = () => {
                 </p>
 
               </GlassCard>
+              </Reveal>
 
             ))
           }

@@ -261,7 +261,7 @@ const Navbar = () => {
             {/* signup ke liye */}
 
             <Link
-              to="/signup"
+              to="/organizations"
               className="
               hidden
               sm:flex
@@ -293,7 +293,7 @@ const Navbar = () => {
               "
             >
 
-              Get Started
+              Find an organization
 
               <FiArrowRight />
 
@@ -458,7 +458,7 @@ const Navbar = () => {
               </Link>
 
               <Link
-                to="/signup"
+                to="/organizations"
                 className="
                 w-full
 
@@ -479,7 +479,7 @@ const Navbar = () => {
                 "
               >
 
-                Get Started
+                Find an organization
 
               </Link>
 

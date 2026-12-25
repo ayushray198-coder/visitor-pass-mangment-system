@@ -1,329 +1,78 @@
-import Container from "../common/Container.jsx";
-
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { FiArrowDown, FiShield } from "react-icons/fi";
+import visitorPassImg from "../../assets/visitor-pass.png";
+import Container from "../common/Container.jsx";
+import LetterReveal from "../common/LetterReveal.jsx";
 
-import visitorPassImg from "../../assets/visitor-pass.png"
+const MotionLink = motion.create(Link);
 
-import { FiShield } from "react-icons/fi";
+export default function Hero() {
+  const reduceMotion = useReducedMotion();
+  const rise = (delay = 0) => reduceMotion ? {} : {
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
+  };
 
-const Hero = () => {
   return (
-
-    <section
-      id="hero"
-      className="
-      relative
-      overflow-hidden
-
-      min-h-screen
-
-      flex
-      items-center
-
-      pt-36
-      sm:pt-40
-      lg:pt-44
-
-      pb-20
-      "
-    >
-
-      {/* bg glow ke liye */}
-
-      <div
-        className="
-        absolute
-        top-0
-        left-1/2
-        -translate-x-1/2
-
-        w-[500px]
-        sm:w-[700px]
-
-        h-[500px]
-        sm:h-[700px]
-
-        bg-cyan-500/10
-
-        blur-[120px]
-        sm:blur-[160px]
-
-        rounded-full
-        pointer-events-none
-        "
-      ></div>
-
+    <section id="hero" className="relative isolate flex min-h-[min(900px,100svh)] items-center overflow-hidden pb-16 pt-32 sm:pb-20 sm:pt-36 lg:pt-40">
+      <div aria-hidden="true" className="hero-orb hero-orb-cyan pointer-events-none absolute -top-40 left-1/2 -z-10 h-[560px] w-[560px] -translate-x-1/2 rounded-full bg-cyan-500/[0.12] blur-[120px] sm:h-[720px] sm:w-[720px]" />
+      <div aria-hidden="true" className="hero-orb hero-orb-indigo pointer-events-none absolute -bottom-64 right-[-12rem] -z-10 h-[420px] w-[420px] rounded-full bg-indigo-600/[0.12] blur-[120px]" />
       <Container>
+        <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <motion.div {...rise(0.05)} className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-cyan-400/20 bg-cyan-400/[0.07] px-4 py-2.5 text-xs font-semibold tracking-wide text-cyan-200 shadow-[0_0_32px_rgba(34,211,238,.08)] sm:text-sm">
+              <span className="relative grid h-2 w-2 place-items-center"><span className="absolute h-2 w-2 animate-ping rounded-full bg-cyan-300/60" /><span className="relative h-1.5 w-1.5 rounded-full bg-cyan-300" /></span>
+              <FiShield aria-hidden="true" /> One workspace for every visit
+            </motion.div>
 
-        <div
-          className="
-          relative
-          z-10
-
-          grid
-          grid-cols-1
-          lg:grid-cols-[1.1fr_.9fr]
-
-          gap-16
-          lg:gap-20
-
-          items-center
-          "
-        >
-
-          {/* left side */}
-
-          <div
-            className="
-            text-center
-            lg:text-left
-
-            flex
-            flex-col
-
-            items-center
-            lg:items-start
-            "
-          >
-
-            {/* badge */}
-
-            <div
-              className="
-              inline-flex
-              items-center
-              gap-3
-
-              px-5
-              py-3
-
-              rounded-full
-
-              bg-cyan-500/10
-
-              border
-              border-cyan-400/20
-
-              text-cyan-300
-              text-sm
-              font-medium
-
-              backdrop-blur-xl
-
-              mb-8
-              "
-            >
-
-              <FiShield />
-
-              Enterprise Visitor Platform
-
-            </div>
-
-            {/* heading */}
-
-            <h1
-              className="
-              text-4xl
-              sm:text-5xl
-              md:text-6xl
-              lg:text-7xl
-
-              font-black
-
-              leading-[1.05]
-              tracking-tight
-
-              max-w-4xl
-              "
-            >
-
-              Smart Visitor
-
-              <br />
-
-              Management
-
-              <span
-                className="
-                block
-
-                bg-gradient-to-r
-                from-cyan-400
-                to-indigo-500
-
-                bg-clip-text
-                text-transparent
-                "
-              >
-
-                System
-
-              </span>
-
+            <h1 className="max-w-4xl text-[clamp(2.7rem,7vw,5.4rem)] font-black leading-[1.04] tracking-[-0.055em] text-white">
+              <span className="block"><LetterReveal text="Smart Visitor" /></span>
+              <span className="block"><LetterReveal text="Management" delay={0.28} /></span>
+              <span className="hero-gradient-text block"><LetterReveal text="System" delay={0.52} /></span>
             </h1>
 
-            {/* description */}
+            <motion.p {...rise(0.95)} className="mt-7 max-w-xl text-base leading-7 text-slate-400 sm:text-lg sm:leading-8">
+              Keep appointment requests, digital passes, and gate activity connected in one clear visitor management workspace.
+            </motion.p>
 
-            <p
-              className="
-              mt-8
+            <motion.div {...rise(1.08)} className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+              <MotionLink to="/organizations" whileHover={reduceMotion ? undefined : { y: -2, scale: 1.025 }} whileTap={reduceMotion ? undefined : { scale: 0.98 }} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-cyan-500/20 transition-shadow hover:shadow-cyan-400/30">
+                Find an organization <span className="transition-transform duration-300 group-hover:translate-x-1"><FiArrowDown /></span>
+              </MotionLink>
+              <motion.a href="#features" whileHover={reduceMotion ? undefined : { y: -2 }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-6 py-3 font-semibold text-slate-200 transition-colors hover:border-cyan-300/20 hover:bg-white/[0.07]">
+                Explore features <FiArrowDown aria-hidden="true" className="text-cyan-300" />
+              </motion.a>
+            </motion.div>
 
-              text-base
-              sm:text-lg
-
-              leading-8
-              sm:leading-9
-
-              text-slate-400
-
-              max-w-2xl
-              "
-            >
-
-              Secure visitor tracking,
-              QR-based digital passes,
-              role-based dashboards
-              and enterprise-grade
-              access management for
-              modern organizations.
-
-            </p>
-
-            {/* cta buttons */}
-
-            <div
-              className="
-              flex
-              flex-col
-              sm:flex-row
-
-              items-center
-
-              gap-4
-              sm:gap-5
-
-              mt-12
-
-              w-full
-              sm:w-auto
-              "
-            >
-
-              <div className="w-full sm:w-auto">
-
-                <Link to="/signup" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110 sm:w-auto">
-                  Get Started
-                </Link>
-
-              </div>
-
-              <div className="w-full sm:w-auto">
-
-                <a href="#features" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-6 py-3 font-semibold text-white transition hover:bg-white/[0.08] sm:w-auto">
-                  Explore features
-                </a>
-
-              </div>
-
-            </div>
-
-            <div
-              className="
-              grid
-              grid-cols-1
-              sm:grid-cols-3
-
-              gap-8
-              sm:gap-10
-
-              mt-16
-
-              w-full
-              "
-            >
-
-              {["Appointment requests", "QR visitor passes", "Gate check-in/out"].map((label) => (
-                <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-medium text-slate-300">
-                  {label}
+            <motion.div {...rise(1.2)} className="mt-10 grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-3">
+              {["Appointment requests", "QR visitor passes", "Gate check-in/out"].map((label, index) => (
+                <div key={label} className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-xs font-medium text-slate-300 backdrop-blur-sm sm:text-[11px] lg:text-xs">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-cyan-400/[0.09] text-[10px] font-bold text-cyan-200">0{index + 1}</span>{label}
                 </div>
               ))}
-
-            </div>
-
+            </motion.div>
           </div>
 
-          {/* right side */}
-
-          <div
-            className="
-            flex
-            justify-center
-            "
-          >
-
-            <div
-              className="
-             relative
-
-             w-full
-             max-w-[320px]
-             sm:max-w-[380px]
-             lg:max-w-[430px]
-
-             transition-all
-             duration-500
-
-            hover:-translate-y-2
-            "
+          <motion.div {...rise(0.42)} className="relative mx-auto w-full max-w-[440px] lg:max-w-[500px]">
+            <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-cyan-400/[0.12] blur-[80px]" />
+            <motion.div
+              animate={reduceMotion ? undefined : { y: [0, -9, 0], rotate: [0, 0.5, 0] }}
+              transition={reduceMotion ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              className="relative"
             >
-
-              {/* glow */}
-
-              <div
-                className="
-                absolute
-                inset-0
-
-               rounded-[40px]
-
-                border
-               border-cyan-400/20
-
-               shadow-[0_0_35px_rgba(34,211,238,0.18)]
-
-              pointer-events-none
-              "
-              />
-
-              {/* image */}
-
-              <img
-                src={visitorPassImg}
-
-                alt="Visitor Pass"
-
-                className="
-               relative
-                z-10
-
-               w-full
-               h-auto
-
-                 object-contain
-               "
-              />
-
-            </div>
-
-          </div>
-
+              <div className="absolute inset-4 rounded-[2rem] border border-cyan-300/15 bg-slate-900/40 shadow-[0_30px_100px_rgba(6,182,212,.12)] backdrop-blur-sm" />
+              <img src={visitorPassImg} alt="Digital visitor pass preview" fetchPriority="high" className="relative z-10 h-auto w-full object-contain drop-shadow-[0_30px_55px_rgba(0,0,0,.32)]" />
+              <motion.div {...rise(1.1)} className="absolute -bottom-2 left-0 z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/90 p-3.5 shadow-2xl backdrop-blur-xl sm:-left-8 sm:p-4">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-400/10 text-lg text-emerald-300"><FiShield /></span>
+                <span><span className="block text-xs font-semibold text-white">Access verified</span><span className="mt-1 block text-[10px] text-slate-400">Pass checked at the gate</span></span>
+                <span className="ml-2 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.7)]" />
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </div>
-
       </Container>
-
     </section>
   );
-};
-
-export default Hero;
+}
