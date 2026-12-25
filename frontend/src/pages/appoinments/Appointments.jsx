@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import axiosInstance from "../../api/axios.js";
 
@@ -16,25 +16,13 @@ import {
 
 const Appointments = () => {
 
-  const [
-    appointments,
-    setAppointments
-  ] = useState([]);
+  const [appointments, setAppointments] = useState([]);
 
-  const [
-    loading,
-    setLoading
-  ] = useState(true);
+  const [loading,setLoading] = useState(true);
 
-  const [
-    search,
-    setSearch
-  ] = useState("");
+  const [search, setSearch] = useState("");
 
-  const [
-    filter,
-    setFilter
-  ] = useState("all");
+  const [filter,setFilter] = useState("all");
 
   const user = JSON.parse(
 
@@ -52,8 +40,7 @@ const Appointments = () => {
 
   /* FETCH */
 
-  const fetchAppointments =
-    async () => {
+  const fetchAppointments = useCallback(async () => {
 
       try {
 
@@ -97,13 +84,14 @@ const Appointments = () => {
 
       }
 
-    };
+    }, [token]);
 
   useEffect(() => {
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAppointments();
 
-  }, []);
+  }, [fetchAppointments]);
 
   /* UPDATE STATUS */
 
@@ -232,7 +220,7 @@ const Appointments = () => {
           ||
 
           appointment.status
-            === filter;
+          === filter;
 
         return (
 
@@ -274,7 +262,7 @@ const Appointments = () => {
 
       <GlassCard className="
         p-6
-        rounded-[28px]
+        rounded-2xl
       ">
 
         <h1 className="
@@ -302,7 +290,7 @@ const Appointments = () => {
 
       <GlassCard className="
         p-6
-        rounded-[28px]
+        rounded-2xl
       ">
 
         <SearchFilter
@@ -366,8 +354,8 @@ const Appointments = () => {
         === 0 && (
 
           <GlassCard className="
-            p-8
-            rounded-[28px]
+            p-6
+            rounded-2xl
           ">
 
             <h2 className="

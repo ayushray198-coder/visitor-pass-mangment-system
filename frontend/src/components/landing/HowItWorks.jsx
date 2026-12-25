@@ -8,25 +8,25 @@ const steps = [
   {
     no: "01",
     title: "Visitor Registration",
-    desc: "Visitor details are securely added into the system."
+    desc: "A signed-in visitor sends an appointment request to an organization."
   },
 
   {
     no: "02",
     title: "Approval Process",
-    desc: "Employee or admin approves visitor requests."
+    desc: "An organization admin or employee reviews the request."
   },
 
   {
     no: "03",
     title: "Generate QR Pass",
-    desc: "Secure digital visitor pass gets generated instantly."
+    desc: "A pass can be issued after the appointment is approved."
   },
 
   {
     no: "04",
     title: "Security Check-In",
-    desc: "Security team scans QR for secure entry management."
+    desc: "Security scans the QR code or checks the pass code manually."
   }
 ];
 
@@ -41,8 +41,8 @@ const HowItWorks = () => {
       <Container>
 
         <SectionTitle
-          title="How It Works"
-          subtitle="Simple and secure workflow for visitor management systems.
+          title="From request to check-in"
+          subtitle="A practical four-step flow connects visitors, organization teams, and gate staff.
           "
         />
 

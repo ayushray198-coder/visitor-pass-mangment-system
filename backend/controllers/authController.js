@@ -5,12 +5,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto"
 import { sendEmailOTP, sendEmail } from "../services/emailService.js";
-import console from "console";
 
 
 // otp genrate krne ke liye 
 const generateOTP = () =>
-  Math.floor(100000 + Math.random() * 900000).toString();
+  crypto.randomInt(100000, 1000000).toString();
 
 // const generateSlug = (name) =>
 //   name.toLowerCase().replace(/\s+/g, "-") 
@@ -23,6 +22,8 @@ export const signup = async (req, res) => {
     let { name, email, password, phone } = req.body;
 
     email = validator.normalizeEmail(email || "");
+    name = typeof name === "string" ? name.trim() : "";
+    phone = typeof phone === "string" ? phone.trim() : "";
 
 
     if (!name || !email || !password || !phone) {
@@ -31,6 +32,14 @@ export const signup = async (req, res) => {
 
     if (!validator.isEmail(email)) {
       return res.status(400).json({ message: "Invalid email" });
+    }
+
+    if (name.length < 2 || name.length > 80 || typeof password !== "string" || password.length < 8 || password.length > 128) {
+      return res.status(400).json({ message: "Name must be 2–80 characters and password 8–128 characters" });
+    }
+
+    if (!validator.isMobilePhone(phone, "any")) {
+      return res.status(400).json({ message: "Invalid phone number" });
     }
 
 
@@ -50,17 +59,16 @@ export const signup = async (req, res) => {
     if (req.file) {
       photo = req.file.path
     }
-    console.log(photo)
-    
     // verify se pehle temp. data store krne ke liye
     await Otp.create({
       name,
       email,
-      password,
+      password: await bcrypt.hash(password, 10),
       phone,
       photo,
 
-      otp,
+      otp: crypto.createHash("sha256").update(otp).digest("hex"),
+      attempts: 0,
       expiresAt: Date.now() + 5 * 60 * 1000
     });
 
@@ -68,7 +76,8 @@ export const signup = async (req, res) => {
     try {
       await sendEmailOTP(email, otp);
     } catch (err) {
-      console.log("Email error:", err.message);
+      await Otp.deleteMany({ email });
+      return res.status(502).json({ message: "OTP email could not be sent. Please try again." });
     }
 
     res.json({
@@ -90,18 +99,27 @@ export const verifyOtp = async (req, res) => {
 
     email = validator.normalizeEmail(email || "");
 
-    if (!email || !otp) {
+    if (!validator.isEmail(email) || !/^\d{6}$/.test(String(otp || ""))) {
       return res.status(400).json({ message: "Email & OTP required" });
     }
 
 
-    const record = await Otp.findOne({ email }).sort({ createdAt: -1 });
+    const record = await Otp.findOne({ email }).select("+otp").sort({ createdAt: -1 });
 
     if (!record) {
       return res.status(400).json({ message: "OTP not found" });
     }
 
-    if (record.otp !== otp.toString()) {
+    if (record.attempts >= 5) {
+      return res.status(429).json({ message: "Too many attempts. Request a new OTP." });
+    }
+
+    const otpHash = crypto.createHash("sha256").update(String(otp)).digest("hex");
+    if (record.otp !== otpHash) {
+      await Otp.updateOne(
+        { _id: record._id, attempts: { $lt: 5 } },
+        { $inc: { attempts: 1 } }
+      );
       return res.status(400).json({ message: "Invalid OTP" });
     }
 
@@ -116,17 +134,28 @@ export const verifyOtp = async (req, res) => {
     }
 
 
-    const hashedPassword = await bcrypt.hash(record.password, 10);
+    const claimedOtp = await Otp.findOneAndUpdate(
+      {
+        _id: record._id,
+        consumedAt: { $exists: false },
+        attempts: { $lt: 5 },
+        expiresAt: { $gt: new Date() }
+      },
+      { $set: { consumedAt: new Date() } },
+      { new: true }
+    );
 
-
+    if (!claimedOtp) {
+      return res.status(409).json({ message: "OTP was already used or expired. Request a new OTP." });
+    }
 
     const user = await User.create({
-      name: record.name,
-      email: record.email,
-      password: hashedPassword,
+      name: claimedOtp.name,
+      email: claimedOtp.email,
+      password: claimedOtp.password,
       role: "visitor",
-      phone: record.phone,
-      photo: record.photo
+      phone: claimedOtp.phone,
+      photo: claimedOtp.photo
     });
 
 
@@ -216,7 +245,7 @@ export const login = async (req, res) => {
 export const forgotPassword = async (req, res) => {
   try {
 
-    const { email } = req.body
+    const email = validator.normalizeEmail(req.body.email || "")
 
     if (!email) {
       return res.status(400).json({ message: "Email is required" })
@@ -241,7 +270,8 @@ export const forgotPassword = async (req, res) => {
 
     await user.save()
 
-    const resetUrl = `http://localhost:5173/reset-password/${resetToken}`
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173"
+    const resetUrl = `${frontendUrl.replace(/\/$/, "")}/reset-password/${resetToken}`
 
     await sendEmail({
 
@@ -315,8 +345,8 @@ export const resetPassword = async (req, res) => {
 
     const { password } = req.body
 
-    if (!password) {
-      return res.status(400).json({ message: "password required" })
+    if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+      return res.status(400).json({ message: "Password must be 8–128 characters" })
     }
 
     const hashedToken = crypto

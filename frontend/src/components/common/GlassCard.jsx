@@ -7,15 +7,15 @@ const GlassCard = ({ children, className = "", }) => {
       relative
       overflow-hidden
 
-      rounded-3xl
+      rounded-[var(--radius-card)]
       border
       border-white/10
 
       bg-white/[0.03]
       backdrop-blur-xl
+      shadow-[var(--shadow-card)]
       transition-all
-      
-      duration-300
+      duration-200
       ${className}
       `}
     >

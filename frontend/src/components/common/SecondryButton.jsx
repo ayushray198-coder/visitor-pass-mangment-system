@@ -1,10 +1,13 @@
 
 
-const SecondaryButton = ({ children }) => {
+const SecondaryButton = ({ children, type = "button", onClick, disabled = false, className = "" }) => {
   return (
 
     <button
-      className="
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`
       inline-flex
       items-center
       justify-center
@@ -32,7 +35,10 @@ const SecondaryButton = ({ children }) => {
       hover:border-cyan-400/20
 
       active:scale-[0.98]
-      "
+      disabled:cursor-not-allowed
+      disabled:opacity-60
+      ${className}
+      `}
     >
 
       {children}

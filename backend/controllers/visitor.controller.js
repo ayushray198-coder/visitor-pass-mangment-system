@@ -35,7 +35,7 @@ export const createVisitor = async (req, res) => {
             email,
             phone,
             purpose,
-            organizationId: req.user.orgId,
+            organizationId: req.user.organizationId,
             createdBy: req.user._id
         })
 

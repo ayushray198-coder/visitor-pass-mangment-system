@@ -2,9 +2,12 @@ import { Navigate } from "react-router-dom";
 
 const RoleRoute = ({ children, allowedRoles }) => {
 
-  const user = JSON.parse(
-    localStorage.getItem("user")
-  );
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem("user") || "null");
+  } catch {
+    localStorage.removeItem("user");
+  }
 
   /* NO USER */
 
@@ -29,9 +32,16 @@ const RoleRoute = ({ children, allowedRoles }) => {
 
   ) {
 
+    const homeByRole = {
+      admin: "/dashboard/admin",
+      employee: "/dashboard/employee",
+      security: "/dashboard/security",
+      visitor: "/dashboard"
+    };
+
     return (
       <Navigate
-        to="/login"
+        to={homeByRole[user.role] || "/login"}
         replace
       />
     );

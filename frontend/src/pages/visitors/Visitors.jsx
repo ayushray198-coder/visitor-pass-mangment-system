@@ -52,9 +52,9 @@ const Visitors = () => {
 
   return (
 
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
 
-      <GlassCard className="p-8 rounded-[32px]">
+      <GlassCard className="p-6 rounded-2xl">
 
         <div className="
           flex
@@ -104,7 +104,7 @@ const Visitors = () => {
 
       </GlassCard>
 
-      <GlassCard className="p-8 rounded-[32px]">
+      <GlassCard className="p-6 rounded-2xl">
 
         {
           loading ? (

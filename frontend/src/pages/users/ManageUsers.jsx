@@ -109,14 +109,14 @@ const ManageUsers = () => {
     <div className="
       flex
       flex-col
-      gap-8
+      gap-6
     ">
 
       {/* header */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         <div>
@@ -148,7 +148,7 @@ const ManageUsers = () => {
 
       <GlassCard className="
         p-6
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <SearchFilter
@@ -216,8 +216,8 @@ const ManageUsers = () => {
       {/* user */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         {

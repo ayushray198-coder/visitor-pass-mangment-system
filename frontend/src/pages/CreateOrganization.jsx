@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   FiBriefcase,
   FiImage,
-  FiHome
 } from "react-icons/fi";
 
 import GlassCard from "../components/common/GlassCard.jsx";
@@ -56,7 +55,7 @@ const CreateOrganization = () => {
 
       toast.success(response.data.message);
 
-      navigate("/admin/dashboard");
+      navigate("/dashboard/admin");
 
     } catch (error) {
 
@@ -84,11 +83,10 @@ const CreateOrganization = () => {
 
       <GlassCard className="
         w-full
-        max-w-162.5
-        px-8
-        sm:px-14
-        py-12
-        rounded-[40px]
+        max-w-lg
+        px-6 sm:px-10
+        py-7 sm:py-9
+        rounded-3xl
         flex
         flex-col
         items-center
@@ -97,8 +95,8 @@ const CreateOrganization = () => {
         {/* ICON */}
 
         <div className="
-          w-20
-          h-20
+          w-16
+          h-16
           rounded-3xl
           bg-cyan-500/10
           border
@@ -106,9 +104,9 @@ const CreateOrganization = () => {
           flex
           items-center
           justify-center
-          text-4xl
+          text-3xl
           text-cyan-400
-          mb-8
+          mb-5
         ">
 
           <FiBriefcase />
@@ -118,8 +116,7 @@ const CreateOrganization = () => {
         {/* TITLE */}
 
         <h2 className="
-          text-4xl
-          sm:text-5xl
+          text-3xl
           font-bold
           text-center
         ">
@@ -129,11 +126,11 @@ const CreateOrganization = () => {
         </h2>
 
         <p className="
-          mt-5
+          mt-3
           text-slate-400
           text-center
           max-w-md
-          leading-8
+          leading-6
         ">
 
           Setup your company and
@@ -147,11 +144,11 @@ const CreateOrganization = () => {
         <form
           onSubmit={handleSubmit}
           className="
-            mt-14
+            mt-8
             w-full
             flex
             flex-col
-            gap-7
+            gap-4
           "
         >
 

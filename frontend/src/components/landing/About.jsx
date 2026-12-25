@@ -13,20 +13,20 @@ import {
 const cards = [
   {
     icon: <FiShield />,
-    title: "Security First",
-    desc: "Enterprise-grade authentication and secure access workflows."
+    title: "Role-aware access",
+    desc: "Protected routes and backend role checks keep each workspace focused on its job."
   },
 
   {
     icon: <FiActivity />,
     title: "Smart Workflow",
-    desc: "Simplified approvals and visitor tracking system."
+    desc: "Move appointment requests through review and follow their current status."
   },
 
   {
     icon: <FiBarChart2 />,
     title: "Analytics",
-    desc: "Real-time visitor analytics and insights dashboard."
+    desc: "Review visitor, appointment, and check-in totals in the organization dashboard."
   }
 ];
 
@@ -50,8 +50,8 @@ const About = () => {
         {/* title ke liye*/}
 
         <SectionTitle
-          title="About VisitFlow"
-          subtitle=" Modern enterprise visitor management platform for organizations and security teams.
+          title="A simpler way to manage visits"
+          subtitle="Keep appointment requests, issued passes, and gate activity connected for your organization.
           "
         />
 

@@ -21,8 +21,7 @@ const VerifyOtp = () => {
 
     const location = useLocation();
 
-    const email =
-        location.state?.email || "";
+    const email = location.state?.email || new URLSearchParams(location.search).get("email") || "";
 
     const [otp, setOtp] =
         useState("");
@@ -34,6 +33,12 @@ const VerifyOtp = () => {
         async (e) => {
 
             e.preventDefault();
+
+            if (!email) {
+                toast.error("Signup email missing. Please create your account again.");
+                navigate("/signup", { replace: true });
+                return;
+            }
 
             try {
 
@@ -111,14 +116,14 @@ const VerifyOtp = () => {
             <GlassCard
                 className="
           w-full
-          max-w-[600px]
+          max-w-md
 
           px-8
-          sm:px-14
+          sm:px-10
 
-          py-12
+          py-8
 
-          rounded-[40px]
+          rounded-3xl
 
           flex
           flex-col
@@ -128,8 +133,8 @@ const VerifyOtp = () => {
 
                 <div
                     className="
-            w-20
-            h-20
+            w-16
+            h-16
 
             rounded-3xl
 
@@ -142,10 +147,10 @@ const VerifyOtp = () => {
             items-center
             justify-center
 
-            text-4xl
+            text-3xl
             text-cyan-400
 
-            mb-8
+            mb-5
           "
                 >
 
@@ -157,8 +162,7 @@ const VerifyOtp = () => {
 
                 <h2
                     className="
-            text-4xl
-            sm:text-5xl
+            text-3xl
 
             font-bold
 
@@ -174,7 +178,7 @@ const VerifyOtp = () => {
 
                 <p
                     className="
-            mt-5
+            mt-3
 
             text-slate-400
 
@@ -182,7 +186,7 @@ const VerifyOtp = () => {
 
             max-w-md
 
-            leading-8
+            leading-6
           "
                 >
 
@@ -217,14 +221,14 @@ const VerifyOtp = () => {
                     onSubmit={handleVerify}
 
                     className="
-            mt-14
+            mt-8
 
             w-full
 
             flex
             flex-col
 
-            gap-8
+            gap-5
           "
                 >
 
@@ -232,9 +236,9 @@ const VerifyOtp = () => {
 
                     <div
                         className="
-              h-[78px]
+              h-16
 
-              px-6
+              px-5
 
               rounded-3xl
 
@@ -263,6 +267,9 @@ const VerifyOtp = () => {
                             }
 
                             maxLength={6}
+                            required
+                            inputMode="numeric"
+                            pattern="[0-9]{6}"
 
                             className="
                 w-full
@@ -292,7 +299,7 @@ const VerifyOtp = () => {
                         disabled={loading}
 
                         className="
-              h-[68px]
+              h-14
 
               rounded-3xl
 

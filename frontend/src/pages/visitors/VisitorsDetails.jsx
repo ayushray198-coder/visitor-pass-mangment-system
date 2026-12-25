@@ -78,7 +78,7 @@ const VisitorDetails = () => {
 
   return (
 
-    <GlassCard className="p-8 rounded-[32px]">
+    <GlassCard className="p-6 rounded-2xl">
 
       <h1 className="text-4xl font-bold">
 

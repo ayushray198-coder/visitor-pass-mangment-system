@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Link } from "react-router-dom";
 
@@ -10,63 +10,36 @@ import axiosInstance from "../../api/axios.js";
 
 const Passes = () => {
 
-  const [passes, setPasses] =
-    useState([]);
+  const [passes, setPasses] = useState([]);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
-  const [filter, setFilter] =
-    useState("all");
+  const [filter, setFilter] = useState("all");
+
+  const [error, setError] = useState("");
+
+  const fetchPasses = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axiosInstance.get("/pass", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPasses(Array.isArray(response.data.data) ? response.data.data : []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Passes load nahi ho paaye. Dobara try karein.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-
-    const fetchPasses =
-      async () => {
-
-        try {
-
-          const token =
-            localStorage.getItem(
-              "token"
-            );
-
-          const response =
-            await axiosInstance.get(
-
-              "/pass",
-
-              {
-                headers: {
-                  Authorization:
-                    `Bearer ${token}`
-                }
-              }
-
-            );
-
-          setPasses(
-            response.data.data
-          );
-
-        } catch (error) {
-
-          console.log(error);
-
-        } finally {
-
-          setLoading(false);
-
-        }
-
-      };
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPasses();
-
-  }, []);
+  }, [fetchPasses]);
 
   const filteredPasses =
     passes.filter((pass) => {
@@ -109,14 +82,14 @@ const Passes = () => {
     <div className="
       flex
       flex-col
-      gap-8
+      gap-6
     ">
 
       {/* HEADER */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         <h1 className="
@@ -140,11 +113,25 @@ const Passes = () => {
 
       </GlassCard>
 
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          { label: "Total passes", value: passes.length, tone: "text-white" },
+          { label: "Active", value: passes.filter((pass) => pass.status === "active").length, tone: "text-emerald-400" },
+          { label: "Used", value: passes.filter((pass) => pass.status === "used").length, tone: "text-cyan-400" },
+          { label: "Expired", value: passes.filter((pass) => pass.status === "expired").length, tone: "text-rose-400" }
+        ].map((item) => (
+          <GlassCard key={item.label} className="p-5 rounded-2xl">
+            <p className="text-sm text-slate-400">{item.label}</p>
+            <p className={`mt-2 text-3xl font-bold ${item.tone}`}>{item.value}</p>
+          </GlassCard>
+        ))}
+      </div>
+
       {/* SEARCH FILTER */}
 
       <GlassCard className="
         p-6
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <SearchFilter
@@ -205,11 +192,16 @@ const Passes = () => {
 
       <GlassCard className="
         p-6
-        rounded-[32px]
+        rounded-2xl
       ">
 
         {
-          loading ? (
+          error ? (
+            <div className="flex flex-col items-start gap-3 text-rose-300" role="alert">
+              <p>{error}</p>
+              <button type="button" onClick={fetchPasses} className="rounded-xl bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500">Try again</button>
+            </div>
+          ) : loading ? (
 
             <div className="
               text-slate-400
@@ -248,19 +240,13 @@ const Passes = () => {
                         flex
                         flex-col
                         lg:flex-row
-
                         lg:items-center
                         justify-between
-
                         gap-5
-
                         p-5
-
                         rounded-[24px]
-
                         border
                         border-white/10
-
                         bg-white/[0.03]
                       "
                     >
@@ -299,7 +285,6 @@ const Passes = () => {
                           flex
                           flex-wrap
                           gap-6
-
                           mt-2
                         ">
 
@@ -381,18 +366,17 @@ const Passes = () => {
                           text-sm
                           font-semibold
 
-                          ${
-                            pass.status ===
+                          ${pass.status ===
                             "active"
 
                             ? "bg-emerald-500/10 text-emerald-400"
 
                             : pass.status ===
-                            "used"
+                              "used"
 
-                            ? "bg-cyan-500/10 text-cyan-400"
+                              ? "bg-cyan-500/10 text-cyan-400"
 
-                            : "bg-red-500/10 text-red-400"
+                              : "bg-red-500/10 text-red-400"
                           }
 
                         `}>

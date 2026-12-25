@@ -148,8 +148,8 @@ const CreateAppointment = () => {
   return (
 
     <GlassCard className="
-      p-8
-      rounded-[32px]
+      p-6
+      rounded-2xl
     ">
 
       <h1 className="

@@ -6,7 +6,11 @@ import About from "../components/landing/About.jsx";
 
 import Features from "../components/landing/Features.jsx";
 
-import HowItWorks from "../components/landing/HowItWorks.jsx";
+import WorkflowShowcase from "../components/landing/WorkflowShowcase.jsx";
+import Solutions from "../components/landing/Solutions.jsx";
+import SecurityOverview from "../components/landing/SecurityOverview.jsx";
+import FAQ from "../components/landing/FAQ.jsx";
+import FinalCTA from "../components/landing/FinalCTA.jsx";
 
 import Footer from "../components/common/Footer.jsx";
 
@@ -23,7 +27,15 @@ const Home = () => {
 
       <Features />
 
-      <HowItWorks />
+      <WorkflowShowcase />
+
+      <Solutions />
+
+      <SecurityOverview />
+
+      <FAQ />
+
+      <FinalCTA />
 
       <Footer />
 

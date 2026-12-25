@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { type } from "os";
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -36,7 +35,7 @@ const userSchema = new mongoose.Schema({
     },
 
     photo:{
-        type: String
+        type: Date
     },
 
     resetPasswordToken: {
@@ -66,4 +65,4 @@ const userSchema = new mongoose.Schema({
     }
 }, { timestamps: true })
 
-export default mongoose.model("User", userSchema) 
+export default mongoose.model("User", userSchema)

@@ -165,15 +165,15 @@ const EmployeeDashboard = () => {
     <div className="
       flex
       flex-col
-      gap-8
+      gap-6
     ">
 
       {/* hero */}
 
       <GlassCard className="
-        p-8
+        p-6
         lg:p-10
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <div>
@@ -210,7 +210,7 @@ const EmployeeDashboard = () => {
 
       <GlassCard className="
         p-6
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <SearchFilter
@@ -286,7 +286,7 @@ const EmployeeDashboard = () => {
 
                 className="
                   p-7
-                  rounded-[28px]
+                  rounded-2xl
                 "
               >
 
@@ -361,8 +361,8 @@ const EmployeeDashboard = () => {
       {/* STATUS */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         <div>

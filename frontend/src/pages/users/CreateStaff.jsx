@@ -121,8 +121,8 @@ const CreateStaff = () => {
       {/* HEADER */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         <h1 className="
@@ -153,9 +153,9 @@ const CreateStaff = () => {
       <GlassCard className="
         mt-8
 
-        p-8
+        p-6
 
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <form

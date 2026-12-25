@@ -3,10 +3,10 @@ import User from "../models/User.js"
 
 export const protect = async (req, res, next) => {
     try {
-        const token = req.headers.authorization?.split(" ")[1]
+        const [scheme, token] = (req.headers.authorization || "").split(" ")
 
-        if (!token) {
-            return res.status(401).json({ message: "no token provided" })
+        if (scheme !== "Bearer" || !token) {
+            return res.status(401).json({ message: "Bearer token required" })
         }
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
@@ -17,8 +17,8 @@ export const protect = async (req, res, next) => {
         }
 
         req.user = user
-        req.orgId = decoded.orgId
-        req.role = decoded.role
+        req.orgId = user.organizationId
+        req.role = user.role
         
         next()
     } catch (error) {

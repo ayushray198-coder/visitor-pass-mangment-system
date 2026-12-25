@@ -165,21 +165,21 @@ const Login = () => {
       justify-center
 
       px-6
-      py-16
+      py-10
       "
     >
 
       <GlassCard
         className="
         w-full
-        max-w-155
+        max-w-md
 
         px-8
-        sm:px-14
+        sm:px-10
 
-        py-12
+        py-8 sm:py-10
 
-        rounded-[40px]
+        rounded-3xl
 
         flex
         flex-col
@@ -191,8 +191,8 @@ const Login = () => {
 
         <div
           className="
-          w-20
-          h-20
+          w-16
+          h-16
 
           rounded-3xl
 
@@ -205,10 +205,10 @@ const Login = () => {
           items-center
           justify-center
 
-          text-4xl
+          text-3xl
           text-indigo-400
 
-          mb-8
+          mb-5
           "
         >
 
@@ -220,8 +220,7 @@ const Login = () => {
 
         <h2
           className="
-          text-4xl
-          sm:text-5xl
+          text-3xl
 
           font-bold
 
@@ -235,7 +234,7 @@ const Login = () => {
 
         <p
           className="
-          mt-5
+          mt-3
 
           text-slate-400
 
@@ -243,7 +242,7 @@ const Login = () => {
 
           max-w-md
 
-          leading-8
+          leading-6
           "
         >
 
@@ -259,14 +258,14 @@ const Login = () => {
           onSubmit={handleSubmit}
 
           className="
-          mt-14
+          mt-8
 
           w-full
 
           flex
           flex-col
 
-          gap-7
+          gap-4
           "
         >
 
@@ -274,9 +273,9 @@ const Login = () => {
 
           <div
             className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -294,7 +293,7 @@ const Login = () => {
 
             <FiMail
               className="
-              text-2xl
+              text-xl
               text-slate-400
               "
             />
@@ -303,6 +302,9 @@ const Login = () => {
               type="email"
 
               name="email"
+
+              required
+              autoComplete="email"
 
               placeholder="Email Address"
 
@@ -317,7 +319,7 @@ const Login = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -327,9 +329,9 @@ const Login = () => {
 
           <div
             className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -347,7 +349,7 @@ const Login = () => {
 
             <FiLock
               className="
-              text-2xl
+              text-xl
               text-slate-400
               "
             />
@@ -356,6 +358,9 @@ const Login = () => {
               type="password"
 
               name="password"
+
+              required
+              autoComplete="current-password"
 
               placeholder="Password"
 
@@ -370,7 +375,7 @@ const Login = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -384,9 +389,9 @@ const Login = () => {
             disabled={loading}
 
             className="
-            mt-4
+            mt-2
 
-            h-17
+            h-14
 
             rounded-3xl
 
@@ -397,7 +402,7 @@ const Login = () => {
             transition-all
             duration-300
 
-            text-lg
+            text-base
             font-semibold
 
             disabled:opacity-60
@@ -416,7 +421,7 @@ const Login = () => {
 
           <div
             className="
-            mt-6
+            mt-3
 
             text-center
             "
@@ -456,7 +461,7 @@ const Login = () => {
 
           <div
             className="
-            mt-4
+            mt-2
 
             text-right
             "

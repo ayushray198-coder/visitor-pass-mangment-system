@@ -1,37 +1,10 @@
 import Container from "../common/Container.jsx";
 
-import GlassCard from "../common/GlassCard.jsx";
-
-import PrimaryButton from "../common/PrimaryButton.jsx";
-
-import SecondaryButton from "../common/SecondryButton.jsx";
+import { Link } from "react-router-dom";
 
 import visitorPassImg from "../../assets/visitor-pass.png"
 
-import {
-  FiShield,
-  FiCheckCircle,
-  FiPlay,
-  FiUsers,
-  FiTrendingUp
-} from "react-icons/fi";
-
-const stats = [
-  {
-    value: "10K+",
-    label: "Visitors Managed"
-  },
-
-  {
-    value: "99.9%",
-    label: "Security Uptime"
-  },
-
-  {
-    value: "24/7",
-    label: "Live Monitoring"
-  }
-];
+import { FiShield } from "react-icons/fi";
 
 const Hero = () => {
   return (
@@ -239,39 +212,26 @@ const Hero = () => {
 
               <div className="w-full sm:w-auto">
 
-                <PrimaryButton>
-
+                <Link to="/signup" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110 sm:w-auto">
                   Get Started
-
-                </PrimaryButton>
+                </Link>
 
               </div>
 
               <div className="w-full sm:w-auto">
 
-                <SecondaryButton>
-
-                  <span className="flex items-center gap-2">
-
-                    <FiPlay />
-
-                    Watch Demo
-
-                  </span>
-
-                </SecondaryButton>
+                <a href="#features" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-6 py-3 font-semibold text-white transition hover:bg-white/[0.08] sm:w-auto">
+                  Explore features
+                </a>
 
               </div>
 
             </div>
 
-            {/* stats */}
-
             <div
               className="
               grid
               grid-cols-1
-              md:grid-cols-3
               sm:grid-cols-3
 
               gap-8
@@ -283,40 +243,11 @@ const Hero = () => {
               "
             >
 
-              {
-                stats.map((item, index) => (
-
-                  <div key={index}>
-
-                    <h3
-                      className="
-                      text-3xl
-                      sm:text-4xl
-
-                      font-bold
-                      text-white
-                      "
-                    >
-
-                      {item.value}
-
-                    </h3>
-
-                    <p
-                      className="
-                      text-slate-500
-                      mt-2
-                      "
-                    >
-
-                      {item.label}
-
-                    </p>
-
-                  </div>
-
-                ))
-              }
+              {["Appointment requests", "QR visitor passes", "Gate check-in/out"].map((label) => (
+                <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-medium text-slate-300">
+                  {label}
+                </div>
+              ))}
 
             </div>
 

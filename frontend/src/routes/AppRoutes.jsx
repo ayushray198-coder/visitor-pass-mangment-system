@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -8,21 +9,14 @@ import { Toaster } from "react-hot-toast";
 
 /* PUBLIC PAGES */
 
-import Home from "../pages/Home.jsx";
-
-import Signup from "../pages/Signup.jsx";
-
-import Login from "../pages/Login.jsx";
-
-import VerifyOtp from "../pages/VerifyOtp.jsx";
-
-import ForgotPassword from "../pages/ForgotPassword.jsx";
-
-import ResetPassword from "../pages/ResetPassword.jsx";
-
-import CreateOrganization from "../pages/CreateOrganization.jsx";
-
-import NotFound from "../pages/NotFound.jsx";
+const Home = lazy(() => import("../pages/Home.jsx"));
+const Signup = lazy(() => import("../pages/Signup.jsx"));
+const Login = lazy(() => import("../pages/Login.jsx"));
+const VerifyOtp = lazy(() => import("../pages/VerifyOtp.jsx"));
+const ForgotPassword = lazy(() => import("../pages/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("../pages/ResetPassword.jsx"));
+const CreateOrganization = lazy(() => import("../pages/CreateOrganization.jsx"));
+const NotFound = lazy(() => import("../pages/NotFound.jsx"));
 
 /* LAYOUT */
 
@@ -36,47 +30,37 @@ import RoleRoute from "./RoleRoutes.jsx";
 
 /* DASHBOARDS */
 
-import VisitorDashboard from "../pages/dashboard/VisitorDashboard.jsx";
-
-import AdminDashboard from "../pages/dashboard/AdminDashboard.jsx";
-
-import EmployeeDashboard from "../pages/dashboard/EmployeeDashboard.jsx";
-
-import SecurityDashboard from "../pages/dashboard/SecurityDashboard.jsx";
+const VisitorDashboard = lazy(() => import("../pages/dashboard/VisitorDashboard.jsx"));
+const AdminDashboard = lazy(() => import("../pages/dashboard/AdminDashboard.jsx"));
+const EmployeeDashboard = lazy(() => import("../pages/dashboard/EmployeeDashboard.jsx"));
+const SecurityDashboard = lazy(() => import("../pages/dashboard/SecurityDashboard.jsx"));
 
 /* USERS */
 
-import ManageUsers from "../pages/users/ManageUsers.jsx";
-
-import CreateStaff from "../pages/users/CreateStaff.jsx";
+const ManageUsers = lazy(() => import("../pages/users/ManageUsers.jsx"));
+const CreateStaff = lazy(() => import("../pages/users/CreateStaff.jsx"));
 
 /* VISITORS */
 
-import Visitors from "../pages/visitors/Visitors.jsx";
-
-import CreateVisitor from "../pages/visitors/CreateVisitors.jsx";
-
-import VisitorDetails from "../pages/visitors/VisitorsDetails.jsx";
+const Visitors = lazy(() => import("../pages/visitors/Visitors.jsx"));
+const CreateVisitor = lazy(() => import("../pages/visitors/CreateVisitors.jsx"));
+const VisitorDetails = lazy(() => import("../pages/visitors/VisitorsDetails.jsx"));
 
 /* PASSES */
 
-import Passes from "../pages/passes/Passes.jsx";
-
-import PassDetails from "../pages/passes/PassDetails.jsx";
+const Passes = lazy(() => import("../pages/passes/Passes.jsx"));
+const PassDetails = lazy(() => import("../pages/passes/PassDetails.jsx"));
 
 /* APPOINTMENTS */
 
-import Appointments from "../pages/appoinments/Appointments.jsx";
-
-import CreateAppointment from "../pages/appoinments/CreateAppointment.jsx";
+const Appointments = lazy(() => import("../pages/appoinments/Appointments.jsx"));
+const CreateAppointment = lazy(() => import("../pages/appoinments/CreateAppointment.jsx"));
 
 /* SECURITY */
 
-import CheckIn from "../pages/security/CheckIn.jsx";
-
-import CheckOut from "../pages/security/CheckOut.jsx";
-
-import CheckLogs from "../pages/security/CheckLogs.jsx";
+const CheckIn = lazy(() => import("../pages/security/CheckIn.jsx"));
+const CheckOut = lazy(() => import("../pages/security/CheckOut.jsx"));
+const CheckLogs = lazy(() => import("../pages/security/CheckLogs.jsx"));
 
 const AppRoutes = () => {
 
@@ -96,6 +80,7 @@ const AppRoutes = () => {
         }}
       />
 
+      <Suspense fallback={<div className="min-h-[50vh] grid place-items-center text-slate-400" role="status">Loading page…</div>}>
       <Routes>
 
         {/* PUBLIC ROUTES */}
@@ -410,6 +395,7 @@ const AppRoutes = () => {
         />
 
       </Routes>
+      </Suspense>
 
     </BrowserRouter>
 

@@ -1,175 +1,57 @@
-import axios from "axios";
+import axios from "axios"
 import fs from "fs"
 
+const sendProviderEmail = async ({ to, subject, html, attachments = [] }) => {
+  const apiKey = process.env.BREVO_API_KEY
+  const senderEmail = process.env.BREVO_SENDER_EMAIL
 
-/* OTP EMAIL */
-
-export const sendEmailOTP = async (
-  email,
-  otp
-) => {
-
-  try {
-
-    await axios.post(
-
-      "https://api.brevo.com/v3/smtp/email",
-
-      {
-
-        sender: {
-
-          name: "Visitor Pass",
-
-          email: "ayush564rai@gmail.com"
-        },
-
-        to: [
-
-          {
-            email
-          }
-        ],
-
-        subject: "OTP Verification",
-
-        htmlContent: `
-
-          <div>
-            <h2>Your OTP is:</h2>
-
-            <h1>${otp}</h1>
-          </div>
-
-        `
-      },
-
-      {
-
-        headers: {
-
-          "api-key":
-            process.env.BREVO_API_KEY,
-
-          "Content-Type":
-            "application/json"
-        }
-      }
-    );
-
-    console.log("OTP Email Sent");
-
-  } catch (error) {
-
-    console.log(
-      "Brevo Error:",
-      error.response?.data || error.message
-    );
-
+  if (!apiKey || !senderEmail) {
+    throw new Error("Email provider is not configured")
   }
 
-};
-
-/* COMMON EMAIL */
-
-export const sendEmail = async ({
-
-  to,
-
-  subject,
-
-  html,
-
-  attachments = []
-
-}) => {
-
   try {
-
-    await axios.post(
-
+    const response = await axios.post(
       "https://api.brevo.com/v3/smtp/email",
-
       {
-
         sender: {
-
-          name: "Visitor Pass",
-
-          email: "ayush564rai@gmail.com"
+          name: process.env.BREVO_SENDER_NAME || "Visitor Pass",
+          email: senderEmail
         },
-
-        to: [
-
-          {
-            email: to
-          }
-        ],
-
+        to: [{ email: to }],
         subject,
-
         htmlContent: html,
-
-        attachment: attachments
+        ...(attachments.length ? { attachment: attachments } : {})
       },
-
       {
-
         headers: {
-
-          "api-key":
-            process.env.BREVO_API_KEY,
-
-          "Content-Type":
-            "application/json"
-        }
+          "api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        timeout: 10000
       }
-    );
+    )
 
-    console.log("Email Sent");
-
-  } catch (error) {
-
-    console.log(
-      "Brevo Error:",
-      error.response?.data || error.message
-    );
-
+    return response.data
+  } catch {
+    throw new Error("Email provider request failed")
   }
+}
 
-};
+export const sendEmailOTP = (email, otp) => sendProviderEmail({
+  to: email,
+  subject: "OTP Verification",
+  html: `<div><h2>Your verification code</h2><p>${otp}</p></div>`
+})
 
+export const sendEmail = ({ to, subject, html, attachments = [] }) =>
+  sendProviderEmail({ to, subject, html, attachments })
 
-
-export const sendPassEmail = async ({
-  to,
-  pdfPath
-}) => {
-
-  await sendEmail({
-
+export const sendPassEmail = async ({ to, pdfPath }) => {
+  const pdfContent = await fs.promises.readFile(pdfPath, { encoding: "base64" })
+  return sendEmail({
     to,
-
     subject: "Visitor Pass",
-
-    html: `
-
-      <h2>Your Visitor Pass</h2>
-
-
-
-    `,
-    attachments: [
-      {
-        name: "visitor-Pass.pdf",
-
-        content: fs.readFileSync(pdfPath,
-          {
-            encoding: "base64"
-          }
-        )
-      }
-    ]
-  });
-
-};
+    html: "<h2>Your Visitor Pass</h2>",
+    attachments: [{ name: "visitor-pass.pdf", content: pdfContent }]
+  })
+}

@@ -108,10 +108,8 @@ export const createStaff =
 
             }
 
-            const user =
-                await User.findOne({
-                    email
-                });
+            const normalizedEmail = String(email).trim().toLowerCase();
+            const user = await User.findOne({ email: normalizedEmail });
 
             if (!user) {
 
@@ -123,6 +121,15 @@ export const createStaff =
 
                     });
 
+            }
+
+            if (
+                user.organizationId &&
+                user.organizationId.toString() !== req.user.organizationId?.toString()
+            ) {
+                return res.status(409).json({
+                    message: "This user already belongs to another organization"
+                });
             }
 
             user.role = role;

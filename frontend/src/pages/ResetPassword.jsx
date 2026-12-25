@@ -77,14 +77,14 @@ const ResetPassword = () => {
 
       <GlassCard className="
         w-full
-        max-w-xl
+        max-w-md
 
-        p-8
-        rounded-[32px]
+        p-6 sm:p-6
+        rounded-3xl
       ">
 
         <h1 className="
-          text-4xl
+          text-3xl
           font-bold
           text-white
         ">
@@ -105,10 +105,10 @@ const ResetPassword = () => {
         <form
           onSubmit={handleSubmit}
           className="
-            mt-10
+            mt-7
             flex
             flex-col
-            gap-6
+            gap-4
           "
         >
 

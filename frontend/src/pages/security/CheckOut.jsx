@@ -44,6 +44,7 @@ const CheckOut = () => {
 
               await html5QrCode.stop();
 
+              // eslint-disable-next-line react-hooks/immutability
               await verifyPass(
                 decodedText
               );
@@ -164,9 +165,9 @@ const CheckOut = () => {
 
       <GlassCard className="
         p-5
-        md:p-8
+        md:p-6
 
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <h1 className="
@@ -196,9 +197,9 @@ const CheckOut = () => {
 
       <GlassCard className="
         p-5
-        md:p-8
+        md:p-6
 
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <div
@@ -216,9 +217,9 @@ const CheckOut = () => {
 
       <GlassCard className="
         p-5
-        md:p-8
+        md:p-6
 
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <h2 className="

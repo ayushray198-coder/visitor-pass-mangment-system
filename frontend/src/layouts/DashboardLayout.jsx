@@ -3,7 +3,8 @@ import { useState } from "react";
 import {
   Outlet,
   Link,
-  useLocation
+  useLocation,
+  matchPath
 } from "react-router-dom";
 
 import {
@@ -13,7 +14,6 @@ import {
   FiUsers,
   FiBriefcase,
   FiLogOut,
-  FiShield,
   FiUserPlus,
   FiCreditCard,
   FiLogIn,
@@ -26,12 +26,12 @@ const DashboardLayout = () => {
 
   const location = useLocation();
 
-  const [openSidebar, setOpenSidebar] =
-    useState(false);
+  const [openSidebar, setOpenSidebar] = useState(false);
 
-  const user = JSON.parse(
-    localStorage.getItem("user")
-  );
+  const user = (() => {
+    try { return JSON.parse(localStorage.getItem("user") || "null"); }
+    catch { return null; }
+  })();
 
   let links = [];
 
@@ -202,6 +202,11 @@ const DashboardLayout = () => {
 
   };
 
+  const activeLink = links.find((link) =>
+    matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname)
+  );
+  const pageTitle = activeLink?.name || "Dashboard";
+
   return (
 
     <div className="
@@ -210,6 +215,15 @@ const DashboardLayout = () => {
       text-white
       flex
     ">
+
+      {openSidebar && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setOpenSidebar(false)}
+          className="fixed inset-0 z-40 bg-slate-950/70 lg:hidden"
+        />
+      )}
 
       {/* sidebar */}
 
@@ -338,6 +352,8 @@ const DashboardLayout = () => {
               <Link
                 key={index}
                 to={link.path}
+                onClick={() => setOpenSidebar(false)}
+                aria-current={matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname) ? "page" : undefined}
                 className={`
 
                   h-[58px]
@@ -356,7 +372,7 @@ const DashboardLayout = () => {
                   transition-all
                   duration-300
 
-                  ${location.pathname === link.path
+                  ${matchPath({ path: link.path, end: link.path === "/dashboard" }, location.pathname)
 
                     ? "bg-indigo-600 text-white"
 
@@ -515,7 +531,7 @@ const DashboardLayout = () => {
                 font-bold
               ">
 
-                Welcome Back...
+                {pageTitle}
 
               </h2>
 
@@ -523,7 +539,7 @@ const DashboardLayout = () => {
                 text-slate-400
               ">
 
-                Manage your platform professionally
+                Welcome back{user?.name ? `, ${user.name}` : ""}. Manage your workspace here.
 
               </p>
 

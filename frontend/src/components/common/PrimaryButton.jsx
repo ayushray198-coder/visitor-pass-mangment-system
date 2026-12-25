@@ -1,8 +1,11 @@
-const PrimaryButton = ({children }) => {
+const PrimaryButton = ({ children, type = "button", onClick, disabled = false, className = "" }) => {
   return (
 
     <button
-      className="
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`
       inline-flex
       items-center
       justify-center
@@ -30,7 +33,10 @@ const PrimaryButton = ({children }) => {
       shadow-cyan-500/20
 
       active:scale-[0.98]
-      "
+      disabled:cursor-not-allowed
+      disabled:opacity-60
+      ${className}
+      `}
     >
 
       {children}

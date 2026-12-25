@@ -167,7 +167,7 @@ const Signup = () => {
       justify-center
 
       px-6
-      py-y
+      py-8
 
       overflow-hidden
     ">
@@ -175,16 +175,16 @@ const Signup = () => {
       <GlassCard
         className="
         w-full
-        max-w-162.5
+        max-w-lg
 
         
 
         px-8
-        sm:px-14
+        sm:px-10
 
-        py-12
+        py-7 sm:py-9
 
-        rounded-[40px]
+        rounded-3xl
 
         flex
         flex-col
@@ -193,8 +193,8 @@ const Signup = () => {
       >
 
         <div className="
-          w-20
-          h-20
+          w-16
+          h-16
 
           rounded-3xl
 
@@ -207,10 +207,10 @@ const Signup = () => {
           items-center
           justify-center
 
-          text-4xl
+          text-3xl
           text-indigo-400
 
-          mb-8
+          mb-5
         ">
 
           <FiUser />
@@ -219,7 +219,6 @@ const Signup = () => {
 
         <h2 className="
           text-3xl
-          sm:text-4xl
 
           font-bold
 
@@ -231,7 +230,7 @@ const Signup = () => {
         </h2>
 
         <p className="
-          mt-5
+          mt-3
 
           text-slate-400
 
@@ -239,7 +238,7 @@ const Signup = () => {
 
           max-w-md
 
-          leading-8
+          leading-6
         ">
 
           Signup to access the
@@ -253,23 +252,23 @@ const Signup = () => {
         <form
           onSubmit={handleSubmit}
           className="
-          mt-8
+          mt-6
 
           w-full
 
           flex
           flex-col
 
-          gap-5
+          gap-4
         "
         >
 
           {/* user name */}
 
           <div className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -286,15 +285,19 @@ const Signup = () => {
 
             <FiUser
               className="
-              text-2xl
+              text-xl
               text-slate-400
             "
             />
 
             <input
-              type="text"
+              type="tel"
 
               name="name"
+
+              required
+              minLength={2}
+              maxLength={80}
 
               placeholder="Full Name"
 
@@ -309,7 +312,7 @@ const Signup = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -318,9 +321,9 @@ const Signup = () => {
           {/* email id */}
 
           <div className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -337,7 +340,7 @@ const Signup = () => {
 
             <FiMail
               className="
-              text-2xl
+              text-xl
               text-slate-400
             "
             />
@@ -346,6 +349,9 @@ const Signup = () => {
               type="email"
 
               name="email"
+
+              required
+              autoComplete="email"
 
               placeholder="Email Address"
 
@@ -360,7 +366,7 @@ const Signup = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -369,9 +375,9 @@ const Signup = () => {
           {/* phone no. */}
 
           <div className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -388,7 +394,7 @@ const Signup = () => {
 
             <FiPhone
               className="
-              text-2xl
+              text-xl
               text-slate-400
             "
             />
@@ -397,6 +403,10 @@ const Signup = () => {
               type="text"
 
               name="phone"
+
+              required
+              inputMode="tel"
+              maxLength={15}
 
               placeholder="Phone Number"
 
@@ -411,7 +421,7 @@ const Signup = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -436,6 +446,8 @@ const Signup = () => {
 
             <input
               type="file"
+
+              name="photo"
 
               accept="image/*"
 
@@ -470,9 +482,9 @@ const Signup = () => {
           {/* password */}
 
           <div className="
-            h-17
+            h-14
 
-            px-6
+            px-5
 
             rounded-3xl
 
@@ -489,7 +501,7 @@ const Signup = () => {
 
             <FiLock
               className="
-              text-2xl
+              text-xl
               text-slate-400
             "
             />
@@ -498,6 +510,10 @@ const Signup = () => {
               type="password"
 
               name="password"
+
+              required
+              minLength={8}
+              autoComplete="new-password"
 
               placeholder="Password"
 
@@ -512,7 +528,7 @@ const Signup = () => {
 
               outline-none
 
-              text-lg
+              text-base
               "
             />
 
@@ -526,9 +542,9 @@ const Signup = () => {
             disabled={loading}
 
             className="
-            mt-4
+            mt-2
 
-            h-17
+            h-14
 
             rounded-3xl
 
@@ -539,7 +555,7 @@ const Signup = () => {
             transition-all
             duration-300
 
-            text-lg
+            text-base
             font-semibold
 
             disabled:opacity-60

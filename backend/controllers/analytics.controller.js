@@ -1,6 +1,7 @@
 
 import Appointment from "../models/Appointment.js"
 import CheckLog from "../models/CheckLog.js"
+import Visitor from "../models/Visitor.js"
 
 export const getDashboardAnalytics = async (req, res) => {
 
@@ -9,9 +10,9 @@ export const getDashboardAnalytics = async (req, res) => {
 
         const [totalVisitors, totalAppointments, totalCheckIns, pendingAppointments] = await Promise.all([
 
-            CheckLog.distinct("visitorId", {
+            Visitor.countDocuments({
                 organizationId: orgId
-            }).then((visitors) => visitors.length),
+            }),
             Appointment.countDocuments({ organizationId: orgId }),
             CheckLog.countDocuments({ organizationId: orgId }),
             Appointment.countDocuments({

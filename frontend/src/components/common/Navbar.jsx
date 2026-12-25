@@ -22,8 +22,23 @@ const links = [
   },
 
   {
-    name: "How It Works",
-    href: "#how"
+    name: "Workflow",
+    href: "#workflow"
+  },
+
+  {
+    name: "Solutions",
+    href: "#solutions"
+  },
+
+  {
+    name: "Security",
+    href: "#security"
+  },
+
+  {
+    name: "FAQ",
+    href: "#faq"
   },
 
   {
@@ -158,9 +173,9 @@ const Navbar = () => {
           <div
             className="
             hidden
-            lg:flex
+            xl:flex
             items-center
-            gap-10
+            gap-6
             "
           >
 
@@ -287,6 +302,10 @@ const Navbar = () => {
             {/* mibile 3 line menu button */}
 
             <button
+              type="button"
+              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
               onClick={() => setIsOpen(!isOpen)}
               className="
               lg:hidden
@@ -328,6 +347,7 @@ const Navbar = () => {
         {/* mobile menu ke lie */}
 
         <div
+          id="mobile-navigation"
           className={`
           lg:hidden
 

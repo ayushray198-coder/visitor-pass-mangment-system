@@ -29,6 +29,7 @@ const CheckLogs = () => {
 
   useEffect(() => {
 
+    // eslint-disable-next-line react-hooks/immutability
     fetchLogs();
 
   }, []);
@@ -139,14 +140,14 @@ const CheckLogs = () => {
     <div className="
       flex
       flex-col
-      gap-8
+      gap-6
     ">
 
       {/* HEADER */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         <div className="
@@ -195,7 +196,7 @@ const CheckLogs = () => {
 
       <GlassCard className="
         p-6
-        rounded-[32px]
+        rounded-2xl
       ">
 
         <SearchFilter
@@ -247,8 +248,8 @@ const CheckLogs = () => {
       {/* log table  */}
 
       <GlassCard className="
-        p-8
-        rounded-[32px]
+        p-6
+        rounded-2xl
       ">
 
         {

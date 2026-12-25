@@ -1,29 +1,24 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { getToken,removeToken,setToken } from "../utils/token.js"
+import { createContext, useContext, useState } from "react";
+import { removeToken,setToken } from "../utils/token.js"
 
 const AuthContext = createContext()
 
 export const AuthProvider = ({children}) => {
-    const [user, setUser] = useState(null)
-
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        const token = getToken()
-        if(token) {
-            setUser({token})
-        }
-        setLoading(false)
-    } , [])
+    const [user, setUser] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("user") || "null"); }
+        catch { return null; }
+    })
 
     const login = (data) => {
         setToken(data.token)
+        localStorage.setItem("user", JSON.stringify(data.user || data))
 
-        setUser(data.user)
+        setUser(data.user || data)
     }
 
     const logout = () => {
         removeToken()
+        localStorage.removeItem("user")
 
         setUser(null)
     }
@@ -33,11 +28,12 @@ export const AuthProvider = ({children}) => {
             user,
             login,
             logout,
-            loading
+            loading: false
         }}>{children}</AuthContext.Provider>
     )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     return useContext(AuthContext)
 }

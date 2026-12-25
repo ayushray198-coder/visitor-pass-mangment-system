@@ -4,7 +4,7 @@ import { createAppointment, getAppointment , updateAppointmentStatus} from "../c
 import { allowRoles } from "../middleware/roleMiddleware.js";
 const router = express.Router()
 
-router.post("/",protect,createAppointment);
+router.post("/",protect,allowRoles("visitor"),createAppointment);
 router.get("/",protect,getAppointment)
 router.patch("/:appointmentId/status",protect,allowRoles("admin", "employee"), updateAppointmentStatus)
 export default router

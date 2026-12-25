@@ -128,7 +128,12 @@ export const getPasses = async (req , res) => {
 
 export const getSinglePass = async(req ,res) => {
     try {
-        const pass = await Pass.findById(req.params.id)
+        const pass = await Pass.findOne({
+            _id: req.params.id,
+            ...(req.user.role === "visitor"
+                ? { visitorId: req.user._id }
+                : { organizationId: req.user.organizationId })
+        })
         .populate("visitorId", "name email phone photo")
         .populate("organizationId","name")
         .populate("appointmentId")

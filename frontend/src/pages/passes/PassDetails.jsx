@@ -125,8 +125,8 @@ const PassDetails = () => {
 
       <GlassCard className="
         p-5
-        md:p-8
-        rounded-[32px]
+        md:p-6
+        rounded-2xl
       ">
 
         <div className="
@@ -256,7 +256,7 @@ const PassDetails = () => {
               sm:w-28
               sm:h-28
 
-              rounded-[32px]
+              rounded-2xl
 
               object-cover
 
@@ -288,7 +288,7 @@ const PassDetails = () => {
             flex
             flex-col
 
-            gap-8
+            gap-6
           ">
 
             {/* VISITOR */}
@@ -532,7 +532,7 @@ const PassDetails = () => {
             items-center
             justify-start
 
-            gap-8
+            gap-6
             lg:pt-32
     
           ">
@@ -542,7 +542,7 @@ const PassDetails = () => {
             <div className="
               p-5
 
-              rounded-[32px]
+              rounded-2xl
 
               bg-white
 

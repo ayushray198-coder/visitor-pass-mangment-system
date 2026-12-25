@@ -1,4 +1,6 @@
 import Appointment from "../models/Appointment.js";
+import Organization from "../models/Organization.js";
+import mongoose from "mongoose";
 
 export const createAppointment = async (req, res) => {
     try {
@@ -8,10 +10,29 @@ export const createAppointment = async (req, res) => {
             return res.status(400).json({ message: "All fields are required" })
         }
 
+        if (!mongoose.isValidObjectId(organizationId)) {
+            return res.status(400).json({ message: "Invalid organization" })
+        }
+
+        const normalizedPurpose = String(purpose).trim()
+        if (!normalizedPurpose || normalizedPurpose.length > 500) {
+            return res.status(400).json({ message: "Purpose must be between 1 and 500 characters" })
+        }
+
+        const organizationExists = await Organization.exists({ _id: organizationId, isActive: true })
+        if (!organizationExists) {
+            return res.status(404).json({ message: "Organization not found or inactive" })
+        }
+
+        const parsedVisitDate = new Date(visitDate)
+        if (Number.isNaN(parsedVisitDate.getTime()) || parsedVisitDate <= new Date()) {
+            return res.status(400).json({ message: "Visit date must be a valid future date" })
+        }
+
         const appointment = await Appointment.create({
             visitor: req.user._id,
-            purpose,
-            visitDate,
+            purpose: normalizedPurpose,
+            visitDate: parsedVisitDate,
             organizationId
         })
 
@@ -77,23 +98,41 @@ export const updateAppointmentStatus = async (req, res) => {
             return res.status(400).json({ message: "invalid status" })
         }
 
-        const appoinment = await Appointment.findOne({
+        const appointment = await Appointment.findOne({
             _id: appointmentId,
             organizationId: req.user.organizationId
         })
 
-        if (!appoinment) {
+        if (!appointment) {
             return res.status(404).json({ message: "Appointment not found" })
         }
 
-        appoinment.status = status;
+        if (appointment.status !== "pending") {
+            return res.status(409).json({
+                message: `Cannot change an appointment from ${appointment.status}`
+            })
+        }
 
+        const updatedAppointment = await Appointment.findOneAndUpdate(
+            {
+                _id: appointmentId,
+                organizationId: req.user.organizationId,
+                status: "pending"
+            },
+            { $set: { status } },
+            { new: true, runValidators: true }
+        )
 
-        await appoinment.save()
+        if (!updatedAppointment) {
+            return res.status(409).json({
+                message: "Appointment status changed. Refresh and try again."
+            })
+        }
 
         res.json({
             success: true,
-            message: `Appointment ${status}`
+            message: `Appointment ${status}`,
+            data: updatedAppointment
         })
     } catch (error) {
         res.status(500).json({ message: error.message })

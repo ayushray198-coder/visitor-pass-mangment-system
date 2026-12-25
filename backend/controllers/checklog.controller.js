@@ -24,6 +24,10 @@ export const checkInVisitor = async (req , res) =>{
             return res.status(400).json({message: "pass already used"})
         }
 
+        if (pass.status !== "active") {
+            return res.status(400).json({ message: "pass is not active" })
+        }
+
         if (new Date(pass.validTill) < new Date()) {
             return res.status(400).json({message: "pass expired"})
         }
@@ -40,8 +44,6 @@ export const checkInVisitor = async (req , res) =>{
 
         await pass.save()
 
-        console.log(log);
-        
         res.json({
             success: true,
             message: "Visitor checked in",
@@ -57,6 +59,10 @@ export const checkInVisitor = async (req , res) =>{
 export const checkOutVisitor = async (req ,res) =>{
     try {
         const {passCode} = req.body
+
+        if (!passCode) {
+            return res.status(400).json({ message: "Pass code is required" })
+        }
 
         const pass = await Pass.findOne({
             passCode,
@@ -78,10 +84,6 @@ export const checkOutVisitor = async (req ,res) =>{
             return res.status(404).json({message: "check-in log not found"})
         }
 
-        if (log.checkOutTime) {
-            return res.status(400).json({message: "Already checked out"})
-        }
-
         log.checkOutTime = new Date()
 
         log.checkedOutBy = req.user._id
@@ -89,6 +91,7 @@ export const checkOutVisitor = async (req ,res) =>{
         pass.status = "expired"
 
         await log.save()
+        await pass.save()
 
         res.json({
             success: true,

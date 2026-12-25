@@ -4,10 +4,11 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install 
+RUN npm ci --omit=dev
 
 COPY . .
 
-EXPOSE 4141 
+ENV PORT=4141
+EXPOSE 4141
 
-CMD ["npm", "run","server"]
+CMD ["npm", "start"]

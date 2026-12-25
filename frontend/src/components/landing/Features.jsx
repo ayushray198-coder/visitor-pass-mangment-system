@@ -15,25 +15,25 @@ const features = [
   {
     icon: <FiShield />,
     title: "Secure Access",
-    desc: "Enterprise-grade visitor verification and secure access workflows."
+    desc: "Review visitor passes and confirm arrivals from the security check-in flow."
   },
 
   {
     icon: <FiUsers />,
     title: "Role Management",
-    desc: "Separate dashboards for admin, employee and security teams."
+    desc: "Role-specific workspaces for admins, employees, visitors and security staff."
   },
 
   {
     icon: <FiSmartphone />,
     title: "QR Passes",
-    desc: "Generate secure QR-based digital visitor passes instantly."
+    desc: "Create a QR pass after an appointment has been approved."
   },
 
   {
     icon: <FiBarChart2 />,
     title: "Analytics",
-    desc: "Advanced reports and visitor analytics dashboard."
+    desc: "See appointment, visitor and check-in totals in the current dashboard."
   }
 ];
 
@@ -49,7 +49,7 @@ const Features = () => {
 
         <SectionTitle
           title="Powerful Features"
-          subtitle="Everything required for enterprise-gradevisitor management workflows.
+          subtitle="The core tools for appointment review, visitor passes, and gate operations.
           "
         />
 

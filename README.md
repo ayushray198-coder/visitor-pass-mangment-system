@@ -231,6 +231,39 @@ This project improved my debugging and problrms-solving skills a lot.
 
 
 
+## Local setup
+
+## Local configuration and development
+
+Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`.
+Set `MONGO_URI` and a strong `JWT_SECRET` before starting the backend. Brevo email delivery
+requires `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`; Cloudinary uploads require the three
+`CLOUDINARY_*` values. Unconfigured email delivery returns an error instead of reporting success.
+
+Install and run each app from its own folder:
+
+```sh
+cd backend
+npm ci
+npm run dev
+```
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+The API defaults to port `4141` in the sample environment and the frontend expects the API
+base URL to include `/api`. The backend readiness endpoint is `/api/health`.
+
+For Docker Compose, create `backend/.env` from its example first. Set `VITE_API_URL` in the
+shell or the root Compose environment when the browser must reach the API at a non-default
+host, then run `docker compose up --build`.
+
+Backend role middleware tests can be run with `npm test` from `backend/`. Frontend lint and
+production build commands are `npm run lint` and `npm run build` from `frontend/`.
+
 # Package Installation
 
 ## Frontend 

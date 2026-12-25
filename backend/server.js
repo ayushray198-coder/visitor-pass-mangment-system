@@ -5,12 +5,22 @@ import dotenv from "dotenv";
 dotenv.config();
 
 
-connectDb()
-
-
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT,() =>{
-    console.log(`server is running on http://localhost:${PORT}`);
-    
+connectDb().then(() => {
+    const server = app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`)
+    })
+
+    const shutdown = () => {
+        server.close(() => {
+            process.exit(0)
+        })
+    }
+
+    process.on("SIGTERM", shutdown)
+    process.on("SIGINT", shutdown)
+}).catch((error) => {
+    console.error("Database connection failed:", error.message)
+    process.exit(1)
 })

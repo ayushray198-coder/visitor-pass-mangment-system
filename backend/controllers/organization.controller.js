@@ -75,7 +75,7 @@ export const createOrganization = async (req, res) => {
 
 export const getOrganizations = async(req ,res) => {
     try {
-        const organizations = await Organization.find()
+        const organizations = await Organization.find({ isActive: true })
 
         res.json({
             success: true,

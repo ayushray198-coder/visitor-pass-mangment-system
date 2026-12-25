@@ -8,7 +8,7 @@ const connectDb = async () => {
         console.log("DB coonected");
         
     } catch (error) {
-        console.log(Error);
+        console.error(error.message);
         process.exit(1)
     }
 }
