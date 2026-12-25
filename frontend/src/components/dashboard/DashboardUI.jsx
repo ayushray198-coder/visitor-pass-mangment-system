@@ -26,7 +26,7 @@ export function StatCard({ title, value, icon, note, accent = "violet" }) {
   return <GlassCard className="group p-5 sm:p-6">
     <div className="flex items-start justify-between gap-4">
       <div><p className="text-sm font-medium text-slate-400">{title}</p><p className="mt-3 text-3xl font-semibold tracking-tight text-white">{value}</p></div>
-      <span className={`grid h-11 w-11 place-items-center rounded-2xl text-xl ring-1 ${tones[accent]}`}>{icon}</span>
+      <span className={`ui-card-icon grid h-11 w-11 place-items-center rounded-2xl text-xl ring-1 ${tones[accent]}`}>{icon}</span>
     </div>
     {note && <p className="mt-4 border-t border-white/[0.06] pt-3 text-xs text-slate-500">{note}</p>}
   </GlassCard>;
@@ -51,15 +51,15 @@ export function MetricChart({ title, description, data, emptyMessage = "Analytic
 }
 
 export function QuickLink({ to, icon, title, description, label = "Open" }) {
-  return <Link to={to} className="group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-slate-900/70 p-4 transition hover:border-indigo-400/30 hover:bg-indigo-400/[0.05]">
-    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-400">{icon}</span>
+  return <Link to={to} className="ui-card ui-card--interactive group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-slate-900/70 p-4 transition hover:border-indigo-400/30 hover:bg-indigo-400/[0.05]">
+    <span className="ui-card-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-400">{icon}</span>
     <span className="min-w-0 flex-1"><span className="block font-medium text-white">{title}</span><span className="mt-1 block text-xs text-slate-500">{description}</span></span>
     <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition group-hover:text-indigo-300">{label} <FiArrowUpRight /></span>
   </Link>;
 }
 
 export function DashboardSection({ eyebrow, title, description, action, children, className = "" }) {
-  return <section className={`rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5 sm:p-6 ${className}`}>
+  return <section className={`ui-card rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5 sm:p-6 ${className}`}>
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>{eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-300">{eyebrow}</p>}<h2 className="mt-1 text-lg font-semibold text-white">{title}</h2>{description && <p className="mt-1 text-sm text-slate-500">{description}</p>}</div>
       {action}
@@ -76,7 +76,7 @@ export function StatusBreakdown({ items }) {
       {items.map((item) => <span key={item.label} style={{ width: total ? `${item.value / total * 100}%` : "0%", background: shades[item.label.toLowerCase()] || "#6366f1" }} />)}
     </div>
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {items.map((item) => <div key={item.label} className="rounded-2xl border border-white/[0.05] bg-slate-950/30 p-3"><p className="flex items-center gap-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full" style={{ background: shades[item.label.toLowerCase()] || "#6366f1" }} />{item.label}</p><p className="mt-2 text-xl font-semibold text-white">{item.value.toLocaleString()}</p></div>)}
+      {items.map((item) => <div key={item.label} className="ui-card-tile rounded-2xl border border-white/[0.05] bg-slate-950/30 p-3"><p className="flex items-center gap-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full" style={{ background: shades[item.label.toLowerCase()] || "#6366f1" }} />{item.label}</p><p className="mt-2 text-xl font-semibold text-white">{item.value.toLocaleString()}</p></div>)}
     </div>
   </div>;
 }
@@ -84,7 +84,7 @@ export function StatusBreakdown({ items }) {
 export function ActivityList({ items, emptyTitle = "Nothing here yet", emptyDescription = "New activity will show up here." }) {
   if (!items.length) return <div className="rounded-2xl border border-dashed border-white/[0.09] px-5 py-8 text-center"><p className="text-sm font-medium text-slate-300">{emptyTitle}</p><p className="mt-1 text-xs text-slate-500">{emptyDescription}</p></div>;
   return <div className="divide-y divide-white/[0.06]">
-    {items.map((item) => <div key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+    {items.map((item) => <div key={item.id} className="ui-row flex items-start gap-3 rounded-xl px-2 py-3 first:pt-0 last:pb-0">
       <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.status === "approved" || item.status === "active" ? "bg-emerald-400" : item.status === "rejected" || item.status === "expired" ? "bg-rose-400" : "bg-indigo-400"}`} />
       <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 truncate text-xs text-slate-500">{item.description}</p></div>
       <div className="shrink-0 text-right"><span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[10px] font-medium capitalize text-slate-300">{item.status || "recorded"}</span><p className="mt-2 text-[10px] text-slate-600">{item.date}</p></div>

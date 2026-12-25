@@ -39,7 +39,7 @@ export default function EmployeeDashboard() {
     </div>
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
       <MetricChart title="Activity overview" description="Compare current visitor, appointment, and access log totals" data={chartData} />
-      <div className="flex flex-col justify-between rounded-3xl border border-white/[0.07] bg-gradient-to-br from-indigo-500/[0.08] via-slate-900/80 to-indigo-500/[0.04] p-6">
+      <div className="ui-card flex flex-col justify-between rounded-3xl border border-white/[0.07] bg-gradient-to-br from-indigo-500/[0.08] via-slate-900/80 to-indigo-500/[0.04] p-6">
         <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">Your workspace</p><h2 className="mt-4 text-2xl font-semibold text-white">Everything in one flow.</h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Review appointment details, update visitor records, and keep access information current.</p></div>
         <div className="mt-8 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-white/[0.06] bg-slate-950/40 p-4"><p className="text-xs text-slate-500">Visitors on record</p><p className="mt-2 text-xl font-semibold text-white">{loading ? "—" : analytics.totalVisitors.toLocaleString()}</p></div>

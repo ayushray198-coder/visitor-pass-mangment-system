@@ -16,7 +16,6 @@ const roleLinks = {
     { section: "Visits", name: "My requests", path: "/dashboard/appointments", icon: <FiClipboard /> },
     { section: "Visits", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
     { section: "Account", name: "Organization", path: "/create-organization", icon: <FiBriefcase /> },
-    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
   ],
   admin: [
     { section: "Overview", name: "Dashboard", path: "/dashboard/admin", icon: <FiHome /> },
@@ -27,21 +26,18 @@ const roleLinks = {
     { section: "Operations", name: "Appointments", path: "/dashboard/appointments", icon: <FiCalendar /> },
     { section: "Operations", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
     { section: "Operations", name: "Check logs", path: "/dashboard/check-logs", icon: <FiClipboard /> },
-    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
   ],
   employee: [
     { section: "Overview", name: "Dashboard", path: "/dashboard/employee", icon: <FiHome /> },
     { section: "Workspace", name: "Visitors", path: "/dashboard/visitors", icon: <FiUsers /> },
     { section: "Workspace", name: "Appointments", path: "/dashboard/appointments", icon: <FiCalendar /> },
     { section: "Workspace", name: "Passes", path: "/dashboard/passes", icon: <FiCreditCard /> },
-    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
   ],
   security: [
     { section: "Overview", name: "Dashboard", path: "/dashboard/security", icon: <FiHome /> },
     { section: "Access control", name: "Check-in", path: "/dashboard/check-in", icon: <FiLogIn /> },
     { section: "Access control", name: "Check-out", path: "/dashboard/check-out", icon: <FiLogOut /> },
     { section: "Access control", name: "Check logs", path: "/dashboard/check-logs", icon: <FiClipboard /> },
-    { section: "Account", name: "My profile", path: "/dashboard/profile", icon: <FiUser /> },
   ],
 };
 

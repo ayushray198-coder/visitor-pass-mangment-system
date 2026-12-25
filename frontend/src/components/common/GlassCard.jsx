@@ -3,6 +3,7 @@ const GlassCard = ({ children, className = "", }) => {
 
     <div
       className={`
+      ui-card
       w-full
       relative
       overflow-hidden

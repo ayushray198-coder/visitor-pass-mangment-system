@@ -49,7 +49,7 @@ export default function VisitorDashboard() {
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[0.04]" /> : <ActivityList items={upcomingAppointments} emptyTitle="No upcoming visits" emptyDescription="Once you request a visit, its details will appear here." />}
     </DashboardSection>
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)]">
-      <section className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5 sm:p-6">
+      <section className="ui-card rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5 sm:p-6">
         <div className="mb-5"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">Get started</p><h2 className="mt-2 text-xl font-semibold text-white">What would you like to do?</h2></div>
         <div className="grid gap-3 sm:grid-cols-2">
           <QuickLink to="/organizations" icon={<FiSearch />} title="Find an organization" description="Choose the company you want to visit" />
@@ -58,7 +58,7 @@ export default function VisitorDashboard() {
           {!user?.organizationId && <QuickLink to="/create-organization" icon={<FiBriefcase />} title="Set up a company workspace" description="For teams that manage visitor requests" />}
         </div>
       </section>
-      <div className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-900/40 via-slate-900/90 to-indigo-950/30 p-6">
+      <div className="ui-card relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-900/40 via-slate-900/90 to-indigo-950/30 p-6">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
         <div className="relative"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-400"><FiShield /></span><p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">VisitFlow</p><h2 className="mt-2 text-2xl font-semibold text-white">Your next visit, made simple.</h2><p className="mt-2 text-sm leading-6 text-slate-400">Keep your visit requests and access passes together, so the details you need are always close by.</p><Link to="/dashboard/appointments" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-indigo-300 hover:text-white">See my requests <FiArrowRight /></Link></div>
       </div>

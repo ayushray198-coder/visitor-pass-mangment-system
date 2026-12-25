@@ -14,7 +14,7 @@ export default function SecurityDashboard() {
 
   return <div className="space-y-6">
     <DashboardHeading eyebrow="SECURITY OPERATIONS" title="Access control, at a glance." description="Scan visitor passes at entry or exit, then review recorded activity when you need it." />
-    <section className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-900/40 via-slate-900/90 to-indigo-950/30 p-6 sm:p-8">
+    <section className="ui-card relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-900/40 via-slate-900/90 to-indigo-950/30 p-6 sm:p-8">
       <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-indigo-500/[0.08] blur-3xl" />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-300"><FiShield /></span><div><span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/15 bg-indigo-300/[0.06] px-3 py-1 text-xs font-medium text-indigo-200"><span className="h-1.5 w-1.5 rounded-full bg-indigo-300" /> Scanner station ready</span><h2 className="mt-3 text-xl font-semibold text-white">Keep the entry line moving.</h2><p className="mt-1 max-w-xl text-sm leading-6 text-slate-400">Open a scanner to validate a pass and record a visitor’s movement.</p></div></div>

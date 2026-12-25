@@ -42,13 +42,13 @@ export default function AdminDashboard() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.8fr)]">
       <MetricChart title="Organization snapshot" description="Compare the current recorded totals" data={chartData} />
       <div className="space-y-6">
-        <div className="rounded-3xl border border-indigo-300/10 bg-gradient-to-br from-indigo-500/[0.13] via-slate-900/80 to-indigo-500/[0.06] p-6">
+        <div className="ui-card rounded-3xl border border-indigo-300/10 bg-gradient-to-br from-indigo-500/[0.13] via-slate-900/80 to-indigo-500/[0.06] p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-200">Operations pulse</p>
           <p className="mt-5 text-2xl font-semibold text-white">{loading ? "Loading activity…" : analytics.pendingAppointments ? "Requests need attention" : "You’re all caught up"}</p>
           <p className="mt-2 text-sm leading-6 text-slate-400">{loading ? "Fetching your organization metrics." : analytics.pendingAppointments ? `${analytics.pendingAppointments} appointment request${analytics.pendingAppointments === 1 ? " is" : "s are"} waiting for review.` : "There are no pending appointment requests right now."}</p>
           <div className="mt-6 flex items-center gap-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" /> Dashboard connected</div>
         </div>
-        <div className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
+        <div className="ui-card rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
           <p className="text-sm font-medium text-slate-300">Quick note</p><p className="mt-2 text-sm leading-6 text-slate-500">The chart summarizes stored totals. Trend reporting can be added when dated analytics are available.</p>
         </div>
       </div>
