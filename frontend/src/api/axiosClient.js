@@ -1,8 +1,18 @@
 import axios from "axios";
-import { hasKnownSession, setSessionKnown } from "../utils/sessionSignal.js";
+import { hasKnownSession, setSessionKnown, waitForSessionRecovery } from "../utils/sessionSignal.js";
+
+const resolveApiBaseUrl = () => {
+  const configuredUrl = import.meta.env.VITE_API_URL || "/api";
+  const apiUrl = new URL(configuredUrl, window.location.origin);
+  const localHosts = ["localhost", "127.0.0.1"];
+  if (localHosts.includes(window.location.hostname) && localHosts.includes(apiUrl.hostname)) {
+    apiUrl.hostname = window.location.hostname;
+  }
+  return `${apiUrl.origin}${apiUrl.pathname.replace(/\/$/, "")}`;
+};
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: resolveApiBaseUrl(),
   timeout: 30_000,
   withCredentials: true,
   headers: { "Content-Type": "application/json", "X-VisitFlow-Request": "1" },
@@ -10,12 +20,23 @@ const axiosClient = axios.create({
 
 axiosClient.interceptors.request.use((config) => {
   delete config.headers.Authorization;
+  if (config.signal && typeof AbortSignal.any === "function") {
+    config.signal = AbortSignal.any([config.signal, activeRequestController.signal]);
+  } else {
+    config.signal = activeRequestController.signal;
+  }
   return config;
 });
 
 let sessionDecision = null;
 let sessionCheck = null;
 let sessionCheckGeneration = 0;
+let activeRequestController = new AbortController();
+
+export const cancelActiveRequests = () => {
+  activeRequestController.abort();
+  activeRequestController = new AbortController();
+};
 
 export const invalidateSessionCheck = () => {
   sessionCheckGeneration += 1;
@@ -48,10 +69,22 @@ export const rejectSessionDecision = (error = new Error("Session ended.")) => {
   pending.reject(error);
 };
 
+const requestSessionStatus = async () => {
+  let response;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    response = await axiosClient.get("/auth/session", { skipSessionRecovery: true });
+    if (response.data?.data?.status !== "refresh_pending") return response;
+    await new Promise((resolve) => window.setTimeout(resolve, 250));
+  }
+  const error = new Error("Session recovery is still being applied in another tab.");
+  error.code = "SESSION_REFRESH_PENDING";
+  throw error;
+};
+
 const inspectSessionAndWait = async () => {
   if (!sessionCheck) {
     const generation = sessionCheckGeneration;
-    sessionCheck = axiosClient.get("/auth/session", { skipSessionRecovery: true }).then(async (response) => {
+    sessionCheck = waitForSessionRecovery().then(requestSessionStatus).then(async (response) => {
       if (generation !== sessionCheckGeneration) {
         return { status: hasKnownSession() ? "authenticated" : "unauthenticated" };
       }
@@ -63,12 +96,20 @@ const inspectSessionAndWait = async () => {
       }
       if (status?.status === "recovery_required" && status.canRecoverSession) {
         setSessionKnown(true);
-        return { status: "recovery_required", data: await waitForSessionDecision(status) };
+        const recovered = await waitForSessionDecision(status);
+        return { status: recovered?.status === "authenticated" ? "authenticated" : "recovery_required", data: recovered };
       }
       setSessionKnown(false);
       rejectSessionDecision(new Error("Session is no longer valid."));
       window.dispatchEvent(new Event("auth:session-ended"));
       return { status: "unauthenticated" };
+    }).catch(async (error) => {
+      if (error.response && error.response.status < 500) throw error;
+      // A protected API already returned 401. If status inspection is temporarily
+      // unavailable, keep the request suspended behind the same user-controlled
+      // recovery dialog and let Continue Session retry the backend check.
+      const recovered = await waitForSessionDecision({ canRecoverSession: true, statusCheckUnavailable: true });
+      return { status: recovered?.status === "authenticated" ? "authenticated" : "recovery_required", data: recovered };
     }).finally(() => {
       if (generation === sessionCheckGeneration) sessionCheck = null;
     });

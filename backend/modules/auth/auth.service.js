@@ -32,11 +32,24 @@ import {
   activeOrganizationExists,
 } from "./auth.repository.js"
 
-const accessTokenMaxAge = 24 * 60 * 60 * 1000
-const refreshDays = 7
-const refreshTokenMaxAge = refreshDays * 24 * 60 * 60 * 1000
+const secondsPerDay = 24 * 60 * 60
+const configuredInteger = (name, fallback, min, max) => {
+  const raw = process.env[name]
+  if (raw === undefined || raw === "") return fallback
+  const value = Number.parseInt(raw, 10)
+  if (!Number.isSafeInteger(value) || value < min || value > max) {
+    throw new Error(`${name} must be an integer from ${min} to ${max}.`)
+  }
+  return value
+}
+const accessTokenLifetimeSeconds = () => process.env.NODE_ENV === "production"
+  ? secondsPerDay
+  : configuredInteger("ACCESS_TOKEN_TTL_SECONDS", secondsPerDay, 1, secondsPerDay)
+const refreshTokenLifetimeDays = () => configuredInteger("REFRESH_TOKEN_TTL_DAYS", 7, 1, 365)
+const accessTokenMaxAge = () => accessTokenLifetimeSeconds() * 1000
+const refreshTokenMaxAge = () => refreshTokenLifetimeDays() * secondsPerDay * 1000
 const hashRefreshToken = (token) => crypto.createHash("sha256").update(token).digest("hex")
-const maxSessionLifetime = () => Math.min(365, Math.max(7, Number.parseInt(process.env.MAX_SESSION_LIFETIME_DAYS || "30", 10) || 30)) * 24 * 60 * 60 * 1000
+const maxSessionLifetime = () => Math.min(365, Math.max(7, configuredInteger("MAX_SESSION_LIFETIME_DAYS", 30, 1, 365))) * secondsPerDay * 1000
 const jwtOptions = () => ({ issuer: process.env.AUTH_TOKEN_ISSUER || "visitflow", audience: process.env.AUTH_TOKEN_AUDIENCE || "visitflow-web" })
 const signingSecret = (name, purpose) => {
   const explicit = process.env[name]
@@ -55,6 +68,9 @@ export const assertAuthConfiguration = () => {
   const access = accessSecret()
   const refresh = refreshSecret()
   if (access === refresh) throw new Error("Access and refresh token secrets must be different.")
+  accessTokenLifetimeSeconds()
+  refreshTokenLifetimeDays()
+  configuredInteger("MAX_SESSION_LIFETIME_DAYS", 30, 1, 365)
 }
 
 const publicAuthUser = (user) => ({
@@ -68,14 +84,29 @@ const publicAuthUser = (user) => ({
 export const createAccessToken = (user, sessionId) => jwt.sign(
   { sub: String(user._id), sid: sessionId, role: user.role, authVersion: user.authVersion || 0, tokenUse: "access" },
   accessSecret(),
-  { ...jwtOptions(), algorithm: "HS256", expiresIn: "24h" }
+  { ...jwtOptions(), algorithm: "HS256", expiresIn: accessTokenLifetimeSeconds() }
 )
 
 export const createRefreshToken = (user, sessionId) => jwt.sign(
   { sub: String(user._id), sid: sessionId, tokenUse: "refresh", jti: crypto.randomUUID() },
   refreshSecret(),
-  { ...jwtOptions(), algorithm: "HS256", expiresIn: "7d" }
+  { ...jwtOptions(), algorithm: "HS256", expiresIn: `${refreshTokenLifetimeDays()}d` }
 )
+
+const expirationFromToken = (token) => {
+  const claims = jwt.decode(token)
+  return claims?.exp ? new Date(claims.exp * 1000).toISOString() : null
+}
+
+export const getAccessTokenExpiry = (rawToken) => {
+  if (!rawToken) return null
+  try {
+    const claims = jwt.verify(rawToken, accessSecret(), { ...jwtOptions(), algorithms: ["HS256"], ignoreExpiration: true })
+    return claims.tokenUse === "access" ? expirationFromToken(rawToken) : null
+  } catch {
+    return null
+  }
+}
 
 const sessionUserIsUsable = async (user, session) => {
   if (!user || (user.authVersion || 0) !== session.authVersion) return false
@@ -95,8 +126,8 @@ const issueSession = async (user, metadata = {}) => {
   const tokenFamilyId = crypto.randomUUID()
   const refreshToken = createRefreshToken(user, sessionId)
   const now = new Date()
-  const expiresAt = new Date(now.getTime() + refreshTokenMaxAge)
   const absoluteExpiresAt = new Date(now.getTime() + maxSessionLifetime())
+  const expiresAt = new Date(Math.min(now.getTime() + refreshTokenMaxAge(), absoluteExpiresAt.getTime()))
   // Mint both credentials before persisting the session. If signing fails, do
   // not leave a session in MongoDB that the browser never received.
   const accessToken = createAccessToken(user, sessionId)
@@ -113,7 +144,15 @@ const issueSession = async (user, metadata = {}) => {
     ...sessionMetadata(metadata),
   })
   auditAuthEvent("session.created", { sessionId })
-  return { accessToken, accessTokenMaxAge, refreshToken, refreshTokenMaxAge, sessionId }
+  return {
+    accessToken,
+    accessTokenMaxAge: accessTokenMaxAge(),
+    refreshToken,
+    refreshTokenMaxAge: expiresAt.getTime() - now.getTime(),
+    accessTokenExpiresAt: expirationFromToken(accessToken),
+    refreshExpiresAt: expiresAt.toISOString(),
+    sessionId,
+  }
 }
 
 export const replaceUserSessions = async (userId, metadata = {}) => {
@@ -152,6 +191,9 @@ const getRefreshSession = async (rawToken, { detectReuse = true } = {}) => {
       await revokeRefreshSessionById(session.sessionId, session.userId, "refresh_token_reuse", now)
       auditAuthDenial("refresh.reuse_detected", { sessionId: session.sessionId, reason: "token_family_revoked" })
       throw new HttpError(401, "Refresh token reuse detected. Sign in again.", "REFRESH_TOKEN_REUSED")
+    }
+    if (!detectReuse && session.usedRefreshTokenHashes.includes(presentedHash)) {
+      throw new HttpError(409, "Refresh token rotation is still being applied.", "REFRESH_TOKEN_ROTATED")
     }
     throw new HttpError(401, "Refresh token is invalid.", "REFRESH_TOKEN_INVALID")
   }
@@ -193,7 +235,9 @@ export const validateAccessSession = async (rawToken) => {
   return { claims, session, user }
 }
 
-export const createSessionStatusResolver = ({ validateAccess, getRefresh, revokeSession, touchSession }) => async (accessToken, refreshToken) => {
+const asIsoDate = (value) => value ? new Date(value).toISOString() : null
+
+export const createSessionStatusResolver = ({ validateAccess, getRefresh, touchSession, getAccessExpiry = () => null }) => async (accessToken, refreshToken) => {
   let invalidAccessCookie = false
   if (accessToken) {
     let accessSession
@@ -206,18 +250,31 @@ export const createSessionStatusResolver = ({ validateAccess, getRefresh, revoke
 
     if (accessSession) {
       const { user, session } = accessSession
+      let refreshSession = null
       if (refreshToken) {
         try {
-          const refreshSession = await getRefresh(refreshToken)
-          if (refreshSession.session.sessionId !== session.sessionId) throw new HttpError(401, "Session credentials do not match.", "REFRESH_TOKEN_INVALID")
+          refreshSession = await getRefresh(refreshToken, { detectReuse: false })
+          if (refreshSession.session.sessionId !== session.sessionId) {
+            return { status: "refresh_pending", retryAfterMs: 250 }
+          }
         } catch (error) {
-          if (error?.statusCode !== 401) throw error
-          await revokeSession(session.sessionId, user._id, "invalid_refresh_cookie")
-          return { status: "unauthenticated", clearCookies: true, code: error.code || "REFRESH_TOKEN_INVALID" }
+          if (error?.statusCode !== 401 && error?.code !== "REFRESH_TOKEN_ROTATED") throw error
+          // A request from another tab can carry the just-rotated old refresh
+          // cookie while the browser is processing Set-Cookie. Keep a valid
+          // access session alive and let an explicit refresh request perform
+          // the replay check.
+          refreshSession = null
         }
       }
       await touchSession(session.sessionId)
-      return { status: "authenticated", user: publicAuthUser(user), sessionId: session.sessionId }
+      return {
+        status: "authenticated",
+        user: publicAuthUser(user),
+        sessionId: session.sessionId,
+        accessTokenExpiresAt: asIsoDate(accessSession.claims?.exp ? accessSession.claims.exp * 1000 : null),
+        refreshSessionAvailable: Boolean(refreshSession),
+        refreshExpiresAt: asIsoDate(refreshSession?.session?.expiresAt),
+      }
     }
   }
 
@@ -227,9 +284,20 @@ export const createSessionStatusResolver = ({ validateAccess, getRefresh, revoke
     ...(invalidAccessCookie ? { clearCookies: true } : {}),
   }
   try {
-    const { user, session } = await getRefresh(refreshToken)
-    return { status: "recovery_required", canRecoverSession: true, user: publicAuthUser(user), sessionId: session.sessionId }
+    const { user, session } = await getRefresh(refreshToken, { detectReuse: false })
+    return {
+      status: "recovery_required",
+      canRecoverSession: true,
+      user: publicAuthUser(user),
+      sessionId: session.sessionId,
+      accessTokenExpiresAt: getAccessExpiry(accessToken),
+      refreshSessionAvailable: true,
+      refreshExpiresAt: asIsoDate(session.expiresAt),
+    }
   } catch (error) {
+    if (error?.code === "REFRESH_TOKEN_ROTATED") {
+      return { status: "refresh_pending", retryAfterMs: 250 }
+    }
     if (error?.statusCode !== 401) throw error
     return { status: "unauthenticated", clearCookies: true, code: error.code || "REFRESH_TOKEN_INVALID" }
   }
@@ -237,16 +305,16 @@ export const createSessionStatusResolver = ({ validateAccess, getRefresh, revoke
 
 export const getSessionStatus = createSessionStatusResolver({
   validateAccess: validateAccessSession,
-  getRefresh: getRefreshSession,
-  revokeSession: revokeRefreshSessionById,
+  getRefresh: (token, options) => getRefreshSession(token, options),
   touchSession: (sessionId) => touchRefreshSession(sessionId),
+  getAccessExpiry: getAccessTokenExpiry,
 })
 
 export const refreshUserSession = async (rawRefreshToken, metadata = {}) => {
   const now = new Date()
   const { session, user, presentedHash } = await getRefreshSession(rawRefreshToken)
   const refreshToken = createRefreshToken(user, session.sessionId)
-  const expiresAt = new Date(Math.min(now.getTime() + refreshTokenMaxAge, session.absoluteExpiresAt.getTime()))
+  const expiresAt = new Date(Math.min(now.getTime() + refreshTokenMaxAge(), session.absoluteExpiresAt.getTime()))
   const rotated = await rotateRefreshSession(session.sessionId, presentedHash, hashRefreshToken(refreshToken), expiresAt, now)
   if (!rotated) {
     const latest = await findRefreshSessionById(session.sessionId)
@@ -258,7 +326,17 @@ export const refreshUserSession = async (rawRefreshToken, metadata = {}) => {
     throw new HttpError(401, "Session changed. Retry session recovery.", "SESSION_REVOKED")
   }
   await RefreshSessionActivity(session.sessionId, sessionMetadata(metadata))
-  return { accessToken: createAccessToken(user, session.sessionId), accessTokenMaxAge, refreshToken, refreshTokenMaxAge: expiresAt.getTime() - now.getTime(), user: publicAuthUser(user), sessionId: session.sessionId }
+  const accessToken = createAccessToken(user, session.sessionId)
+  return {
+    accessToken,
+    accessTokenMaxAge: accessTokenMaxAge(),
+    refreshToken,
+    refreshTokenMaxAge: expiresAt.getTime() - now.getTime(),
+    accessTokenExpiresAt: expirationFromToken(accessToken),
+    refreshExpiresAt: expiresAt.toISOString(),
+    user: publicAuthUser(user),
+    sessionId: session.sessionId,
+  }
 }
 
 export const revokeRefreshSession = async (rawRefreshToken, rawAccessToken = "") => {

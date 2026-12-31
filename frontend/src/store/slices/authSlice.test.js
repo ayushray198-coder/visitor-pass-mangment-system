@@ -16,10 +16,25 @@ test("session recovery blocks authentication while preserving the previous accou
   const user = { id: "user-1", name: "Visitor", role: "visitor" };
   const authenticated = authReducer(undefined, sessionAuthenticated(user));
   const recovery = authReducer(authenticated, sessionRecoveryRequired({ canRecoverSession: true }));
-  assert.equal(recovery.authStatus, "recovery_required");
+  assert.equal(recovery.authStatus, "session_expired");
   assert.equal(recovery.isAuthenticated, false);
   assert.equal(recovery.canRecoverSession, true);
   assert.deepEqual(recovery.user, user);
+});
+
+test("authenticated state keeps only safe expiration metadata", () => {
+  const user = { id: "user-1", role: "visitor" };
+  const state = authReducer(undefined, sessionAuthenticated({
+    user,
+    accessTokenExpiresAt: "2026-01-02T00:00:00.000Z",
+    refreshExpiresAt: "2026-01-08T00:00:00.000Z",
+    refreshSessionAvailable: true,
+  }));
+  assert.equal(state.accessTokenExpiresAt, "2026-01-02T00:00:00.000Z");
+  assert.equal(state.refreshExpiresAt, "2026-01-08T00:00:00.000Z");
+  assert.equal(state.refreshSessionAvailable, true);
+  assert.equal("accessToken" in state, false);
+  assert.equal("refreshToken" in state, false);
 });
 
 test("ending a session clears the user and returns to unauthenticated state", () => {

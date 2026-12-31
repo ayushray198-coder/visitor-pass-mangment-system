@@ -1,5 +1,5 @@
 const API_ROUTES = {
-  CHAT: { MESSAGE: "/chat/message" },
+  CHAT: { MESSAGE: "/chat/message", PUBLIC_MESSAGE: "/chat/public-message" },
   AUTH: {
     LOGIN: "/auth/login",
     REFRESH: "/auth/refresh",

@@ -26,20 +26,21 @@ const Login = () => {
     password: ""
 
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const login = useLogin();
   const auth = useAuth();
-  const loading = login.isPending;
+  const loading = isSubmitting;
 
   useEffect(() => {
-    if (auth.isInitializing || !auth.isAuthenticated || !auth.user) return;
+    if (!auth.isAuthenticated || !auth.user) return;
     const rolePath = {
       admin: "/dashboard/admin",
       employee: "/dashboard/employee",
       security: "/dashboard/security",
     };
     navigate(rolePath[auth.user.role] || "/dashboard", { replace: true });
-  }, [auth.isAuthenticated, auth.isInitializing, auth.user, navigate]);
+  }, [auth.isAuthenticated, auth.user, navigate]);
 
   const handleChange = (e) => {
 
@@ -57,7 +58,8 @@ const Login = () => {
   const handleSubmit = async (e) => {
 
     e.preventDefault();
-    if (auth.isInitializing) return;
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     try {
 
@@ -136,6 +138,8 @@ const Login = () => {
 
       );
 
+    } finally {
+      setIsSubmitting(false);
     }
 
   };
@@ -381,7 +385,7 @@ const Login = () => {
           <button
             type="submit"
 
-            disabled={loading || auth.isInitializing}
+            disabled={loading}
 
             className="
             mt-2
@@ -405,9 +409,7 @@ const Login = () => {
           >
 
             {
-              loading
-              ? "Logging in..."
-              : auth.isInitializing ? "Checking session..." : "Login"
+              loading ? "Logging in..." : "Login"
             }
 
           </button>

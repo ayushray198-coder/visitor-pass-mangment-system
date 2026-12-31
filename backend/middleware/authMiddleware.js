@@ -1,11 +1,6 @@
 import { validateAccessSession } from "../modules/auth/auth.service.js"
 import { auditAuthDenial } from "../modules/auth/auth-audit.js"
-
-const readAccessCookie = (req) => {
-  const entry = (req.headers.cookie || "").split(";").map((item) => item.trim()).find((item) => item.startsWith("accessToken="))
-  if (!entry) return ""
-  try { return decodeURIComponent(entry.slice("accessToken=".length)) } catch { return "" }
-}
+import { readAccessCookie } from "../modules/auth/session-cookie.js"
 
 export const protect = async (req, res, next) => {
   if (req.get("x-visitflow-request") !== "1") {

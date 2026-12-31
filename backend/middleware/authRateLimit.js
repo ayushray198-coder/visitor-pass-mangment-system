@@ -23,7 +23,7 @@ const consume = async (key, expiresAt, attempt = 0) => {
   }
 }
 
-export const authRateLimit = ({ limit, windowMs, includeEmail = false, code = "AUTH_RATE_LIMITED" }) => async (req, res, next) => {
+export const authRateLimit = ({ limit, windowMs, includeEmail = false, code = "AUTH_RATE_LIMITED", message = "Too many authentication attempts. Please wait and try again." }) => async (req, res, next) => {
   const email = includeEmail && typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : ""
   const identity = crypto.createHash("sha256").update(`${req.ip || "unknown"}:${email}`).digest("hex")
   const windowId = Math.floor(Date.now() / windowMs)
@@ -34,7 +34,7 @@ export const authRateLimit = ({ limit, windowMs, includeEmail = false, code = "A
       const retryAfter = Math.max(1, Math.ceil(((windowId + 1) * windowMs - Date.now()) / 1000))
       res.setHeader("Retry-After", String(retryAfter))
       auditAuthDenial("auth.rate_limited", { requestId: req.id, reason: code })
-      return res.status(429).json({ success: false, code, message: "Too many authentication attempts. Please wait and try again." })
+      return res.status(429).json({ success: false, code, message })
     }
     return next()
   } catch {

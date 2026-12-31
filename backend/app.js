@@ -33,7 +33,18 @@ app.use(cors({
       "https://visitor-pass-mangment-system.vercel.app"
     ].join(",")).split(",").map((item) => item.trim()).filter(Boolean)
 
-    if (!origin || allowedOrigins.includes(origin)) {
+    let localDevelopmentOrigin = false
+    if (origin && process.env.NODE_ENV !== "production") {
+      try {
+        const parsedOrigin = new URL(origin)
+        localDevelopmentOrigin = parsedOrigin.protocol === "http:"
+          && ["localhost", "127.0.0.1", "[::1]"].includes(parsedOrigin.hostname)
+      } catch {
+        localDevelopmentOrigin = false
+      }
+    }
+
+    if (!origin || allowedOrigins.includes(origin) || localDevelopmentOrigin) {
       callback(null, true);
     } else {
       const error = new Error("Not allowed by CORS")

@@ -236,9 +236,28 @@ This project improved my debugging and problrms-solving skills a lot.
 ## Local configuration and development
 
 Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`.
-Set `MONGO_URI` and a strong `JWT_SECRET` before starting the backend. Brevo email delivery
-requires `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`; Cloudinary uploads require the three
-`CLOUDINARY_*` values. Unconfigured email delivery returns an error instead of reporting success.
+Set `MONGO_URI` and the separate, strong `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`
+values before starting the backend. Nodemailer email delivery requires `EMAIL_USER` and
+`EMAIL_PASS`; Gmail is the default provider. For another SMTP provider, set `SMTP_HOST`,
+`SMTP_PORT`, and `SMTP_SECURE`. Cloudinary uploads require the three `CLOUDINARY_*`
+values. Add `GEMINI_API_KEY` to enable the Gemini-powered assistant; `GEMINI_MODEL`
+defaults to `gemini-3.1-flash-lite`. The assistant sends recent chat turns and only the minimum
+role-scoped status data needed for an answer to Gemini. Without a key or when the provider
+is unavailable, the assistant reports that it cannot answer right now instead of returning a
+generic canned reply.
+
+The access JWT and `accessToken` cookie last 24 hours. In non-production development only,
+`ACCESS_TOKEN_TTL_SECONDS` can shorten that lifetime for session-expiration testing; production
+always uses 24 hours. `REFRESH_TOKEN_TTL_DAYS` defaults to 7 and accepts 1 through 365 days.
+Refresh sessions are stored in MongoDB, rotated after an explicit user action, and capped by
+`MAX_SESSION_LIFETIME_DAYS` (30 days by default).
+
+Both credentials are `HttpOnly` cookies, so browser JavaScript cannot read them. Localhost
+uses `SameSite=Lax` and no cookie domain by default. Production defaults to `SameSite=None`
+and `Secure`; set `AUTH_COOKIE_DOMAIN` only when the frontend and API share a parent domain.
+The frontend and API must use HTTPS for cross-site production cookies. Set `CORS_ORIGINS` to
+the exact frontend origins, and set `AUTH_COOKIE_SAME_SITE` only when the deployment needs a
+different `lax`, `strict`, or `none` policy.
 
 Install and run each app from its own folder:
 

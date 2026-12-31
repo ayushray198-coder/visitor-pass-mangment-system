@@ -26,16 +26,17 @@ const VerifyOtp = () => {
 
     const [otp, setOtp] =
         useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const verifyOtp = useVerifyOtp();
     const auth = useAuth();
-    const loading = verifyOtp.isPending;
+    const loading = isSubmitting;
 
     const handleVerify =
         async (e) => {
 
             e.preventDefault();
-            if (auth.isInitializing) return;
+            if (isSubmitting) return;
 
             if (!email) {
                 toast.error("Signup email missing. Please create your account again.");
@@ -43,6 +44,7 @@ const VerifyOtp = () => {
                 return;
             }
 
+            setIsSubmitting(true);
             try {
 
                 const response = await verifyOtp.mutateAsync({ email, otp });
@@ -66,6 +68,8 @@ const VerifyOtp = () => {
                     "OTP verification failed"
 
                 );
+            } finally {
+                setIsSubmitting(false);
             }
 
         };
@@ -268,7 +272,7 @@ const VerifyOtp = () => {
                     <button
                         type="submit"
 
-                        disabled={loading || auth.isInitializing}
+                        disabled={loading}
 
                         className="
               h-14
@@ -289,11 +293,7 @@ const VerifyOtp = () => {
             "
                     >
 
-                        {
-                            loading
-                                ? "Verifying..."
-                                : auth.isInitializing ? "Checking session..." : "Verify OTP"
-                        }
+                        {loading ? "Verifying..." : "Verify OTP"}
 
                     </button>
 

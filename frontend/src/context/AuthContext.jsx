@@ -1,17 +1,17 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { queryClient } from "../api/queryClient.js";
 import { queryKeys } from "../api/queryKeys.js";
 import { continueSession, getSessionStatus, logoutAllSessions, logoutSession } from "../api/auth.api.js";
-import { invalidateSessionCheck, rejectSessionDecision, resolveSessionDecision } from "../api/axiosClient.js";
+import { cancelActiveRequests, invalidateSessionCheck, rejectSessionDecision, resolveSessionDecision } from "../api/axiosClient.js";
 import { setSessionKnown } from "../utils/sessionSignal.js";
 import {
   selectAuth,
   sessionAuthenticated,
   sessionEnded,
-  sessionInitializationFailed,
   sessionLogoutFailed,
   sessionLogoutStarted,
   sessionRecoveryFailed,
@@ -38,7 +38,7 @@ const broadcastAuthEvent = (type) => {
 export function AuthProvider({ children }) {
   const dispatch = useDispatch();
   const auth = useSelector(selectAuth);
-  const sessionQuery = useQuery({ queryKey: queryKeys.authSession, queryFn: ({ signal }) => getSessionStatus({ signal }), enabled: auth.isInitializing, retry: false, staleTime: 0, refetchOnWindowFocus: false });
+  const authSnapshot = useRef(auth);
   const recoveryMutation = useMutation({ mutationFn: continueSession, retry: false });
   const logoutMutation = useMutation({ mutationFn: logoutSession, retry: false });
   const logoutAllMutation = useMutation({ mutationFn: logoutAllSessions, retry: false });
@@ -49,12 +49,42 @@ export function AuthProvider({ children }) {
   const [busy, setBusy] = useState(false);
   const dialogRef = useRef(null);
   const authCheckEpoch = useRef(0);
+  const statusCheckPromise = useRef(null);
+  const actionLock = useRef(false);
+  const protectedRouteActive = useRef(false);
+
+  const setProtectedRouteActive = useCallback((active) => {
+    protectedRouteActive.current = Boolean(active);
+    if (!active) {
+      setSessionPromptOpen(false);
+      setPromptError("");
+      rejectSessionDecision(new Error("Left protected pages."));
+    }
+  }, []);
+
+  useEffect(() => {
+    authSnapshot.current = auth;
+  }, [auth]);
 
   const applySessionStatus = useCallback((status) => {
     invalidateSessionCheck();
     if (status?.status === "authenticated" && status.user) {
+      const previousUser = authSnapshot.current.user;
+      const previousOrganization = previousUser?.organizationId ? String(previousUser.organizationId) : "";
+      const nextOrganization = status.user.organizationId ? String(status.user.organizationId) : "";
+      const accountChanged = previousUser && (
+        String(previousUser.id || previousUser._id) !== String(status.user.id || status.user._id)
+        || previousUser.role !== status.user.role
+        || previousOrganization !== nextOrganization
+      );
+      if (accountChanged) {
+        void queryClient.cancelQueries();
+        queryClient.clear();
+        cancelActiveRequests();
+        rejectSessionDecision(new Error("The active account changed in another tab."));
+      }
       setSessionKnown(true);
-      dispatch(sessionAuthenticated(status.user));
+      dispatch(sessionAuthenticated(status));
       queryClient.setQueryData(queryKeys.profile, { success: true, data: status.user });
       resolveSessionDecision(status);
       setSessionPromptOpen(false);
@@ -62,6 +92,7 @@ export function AuthProvider({ children }) {
       return;
     }
     if (status?.status === "recovery_required" && status.canRecoverSession) {
+      if (!protectedRouteActive.current) return;
       setSessionKnown(true);
       dispatch(sessionRecoveryRequired(status));
       void queryClient.cancelQueries();
@@ -70,13 +101,49 @@ export function AuthProvider({ children }) {
       return;
     }
     setSessionKnown(false);
+    cancelActiveRequests();
     rejectSessionDecision(new Error("Session is no longer valid."));
     void queryClient.cancelQueries();
-    queryClient.removeQueries({ predicate: (query) => !(query.queryKey[0] === "auth" && query.queryKey[1] === "session") });
+    queryClient.clear();
     dispatch(sessionEnded());
     setSessionPromptOpen(false);
     setPromptError("");
   }, [dispatch]);
+
+  const checkSessionStatus = useCallback(({ showRecoveryOnUnavailable = false } = {}) => {
+    if (statusCheckPromise.current) return statusCheckPromise.current;
+    const checkEpoch = authCheckEpoch.current;
+    let request;
+    request = (async () => {
+      try {
+        const response = await getSessionStatus();
+        const status = response?.data;
+        if (checkEpoch === authCheckEpoch.current) applySessionStatus(status);
+        return status;
+      } catch (error) {
+        const currentAuth = authSnapshot.current;
+        const accessExpiry = currentAuth.accessTokenExpiresAt ? Date.parse(currentAuth.accessTokenExpiresAt) : 0;
+        const temporarilyUnavailable = !error.response || error.response.status >= 500;
+        if (checkEpoch === authCheckEpoch.current && protectedRouteActive.current && showRecoveryOnUnavailable && currentAuth.authStatus === "authenticated" && temporarilyUnavailable && accessExpiry <= Date.now()) {
+          setPromptError("We couldn't check your session. Check your connection, then continue or retry.");
+          setSessionPromptMode("recovery");
+          setSessionPromptOpen(true);
+          dispatch(sessionRecoveryRequired({
+            user: currentAuth.user,
+            canRecoverSession: true,
+            accessTokenExpiresAt: currentAuth.accessTokenExpiresAt,
+            refreshExpiresAt: currentAuth.refreshExpiresAt,
+          }));
+          void queryClient.cancelQueries();
+        }
+        throw error;
+      }
+    })().finally(() => {
+      if (statusCheckPromise.current === request) statusCheckPromise.current = null;
+    });
+    statusCheckPromise.current = request;
+    return request;
+  }, [applySessionStatus, dispatch]);
 
   useEffect(() => {
     try {
@@ -86,31 +153,23 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (sessionQuery.isPending) return;
-    const epoch = authCheckEpoch.current;
-    const timer = window.setTimeout(() => {
-      if (epoch !== authCheckEpoch.current) return;
-      if (sessionQuery.isError) {
-        setSessionKnown(false);
-        dispatch(sessionInitializationFailed());
-      } else {
-        applySessionStatus(sessionQuery.data?.data);
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [applySessionStatus, dispatch, sessionQuery.data, sessionQuery.isError, sessionQuery.isPending]);
-
-  useEffect(() => {
     const onRecoveryRequired = (event) => {
+      if (!protectedRouteActive.current) {
+        rejectSessionDecision(new Error("Protected page is no longer active."));
+        return;
+      }
       setPromptError("");
       setSessionPromptMode("recovery");
       setSessionPromptOpen(true);
       dispatch(sessionRecoveryRequired(event.detail || { canRecoverSession: true }));
       void queryClient.cancelQueries();
     };
-    const onSessionRestored = (event) => applySessionStatus(event.detail);
+    const onSessionRestored = (event) => {
+      if (protectedRouteActive.current) applySessionStatus(event.detail);
+    };
     const onSessionEnded = () => {
       setSessionKnown(false);
+      cancelActiveRequests();
       rejectSessionDecision(new Error("Session ended."));
       queryClient.cancelQueries();
       queryClient.clear();
@@ -130,28 +189,18 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const syncEvent = async (event) => {
       if (event?.sourceId === authTabId) return;
+      if (!protectedRouteActive.current) return;
       if (event?.nonce) {
         if (handledAuthEventNonces.has(event.nonce)) return;
         handledAuthEventNonces.add(event.nonce);
         if (handledAuthEventNonces.size > 100) handledAuthEventNonces.delete(handledAuthEventNonces.values().next().value);
       }
-      if (event?.type === "logout") {
-        const epoch = ++authCheckEpoch.current;
-        try {
-          invalidateSessionCheck();
-          await queryClient.cancelQueries({ queryKey: queryKeys.authSession });
-          const response = await getSessionStatus();
-          if (epoch === authCheckEpoch.current) applySessionStatus(response.data?.data);
-        } catch { /* Keep the current state until the server can confirm the shared session. */ }
-      } else if (event?.type === "login" || event?.type === "session-restored") {
-        const epoch = ++authCheckEpoch.current;
-        try {
-          invalidateSessionCheck();
-          await queryClient.cancelQueries({ queryKey: queryKeys.authSession });
-          const response = await getSessionStatus();
-          if (epoch === authCheckEpoch.current) applySessionStatus(response.data?.data);
-        } catch { /* Keep the current tab blocked until its session can be checked. */ }
-      }
+      if (!["logout", "login", "session-restored"].includes(event?.type)) return;
+      authCheckEpoch.current += 1;
+      invalidateSessionCheck();
+      statusCheckPromise.current = null;
+      try { await checkSessionStatus(); }
+      catch { /* Keep the current state until the shared session can be checked. */ }
     };
     const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("visitflow-auth") : null;
     if (channel) channel.onmessage = (event) => { void syncEvent(event.data); };
@@ -164,27 +213,7 @@ export function AuthProvider({ children }) {
       window.removeEventListener("storage", onStorage);
       channel?.close();
     };
-  }, [applySessionStatus, dispatch]);
-
-  useEffect(() => {
-    if (auth.authStatus !== "authenticated") return undefined;
-    const check = async () => {
-      if (document.visibilityState !== "visible") return;
-      const epoch = authCheckEpoch.current;
-      try {
-        const response = await getSessionStatus();
-        if (epoch === authCheckEpoch.current && response.data?.data?.status !== "authenticated") applySessionStatus(response.data?.data);
-      } catch { /* Protected API calls and the modal handle transient failures separately. */ }
-    };
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    const interval = window.setInterval(check, 30_000);
-    return () => {
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-      window.clearInterval(interval);
-    };
-  }, [auth.authStatus, applySessionStatus]);
+  }, [checkSessionStatus]);
 
   useEffect(() => {
     if (!sessionPromptOpen) return undefined;
@@ -231,9 +260,10 @@ export function AuthProvider({ children }) {
     delete safeUser.sessionId;
     queryClient.clear();
     queryClient.setQueryData(queryKeys.profile, { success: true, data: safeUser });
-    queryClient.setQueryData(queryKeys.authSession, { success: true, data: { status: "authenticated", user: safeUser } });
+    const authenticatedStatus = { ...confirmedSession, user: safeUser, status: "authenticated" };
+    queryClient.setQueryData(queryKeys.authSession, { success: true, data: authenticatedStatus });
     setSessionKnown(true);
-    dispatch(sessionAuthenticated(safeUser));
+    dispatch(sessionAuthenticated(authenticatedStatus));
     setSessionPromptOpen(false);
     broadcastAuthEvent("login");
   }, [dispatch]);
@@ -245,6 +275,8 @@ export function AuthProvider({ children }) {
   }, [dispatch]);
 
   const logout = useCallback(async ({ redirect = true } = {}) => {
+    if (actionLock.current) return false;
+    actionLock.current = true;
     authCheckEpoch.current += 1;
     invalidateSessionCheck();
     setBusy(true);
@@ -254,6 +286,7 @@ export function AuthProvider({ children }) {
     setSessionKnown(false);
     await queryClient.cancelQueries();
     queryClient.clear();
+    cancelActiveRequests();
     rejectSessionDecision(new Error("Signing out."));
     dispatch(sessionLogoutStarted());
     try {
@@ -271,11 +304,14 @@ export function AuthProvider({ children }) {
       setSessionPromptOpen(true);
       return false;
     } finally {
+      actionLock.current = false;
       setBusy(false);
     }
   }, [dispatch, logoutMutation]);
 
   const logoutAll = useCallback(async () => {
+    if (actionLock.current) return false;
+    actionLock.current = true;
     authCheckEpoch.current += 1;
     invalidateSessionCheck();
     setBusy(true);
@@ -283,6 +319,7 @@ export function AuthProvider({ children }) {
     setSessionKnown(false);
     await queryClient.cancelQueries();
     queryClient.clear();
+    cancelActiveRequests();
     dispatch(sessionLogoutStarted());
     try {
       await logoutAllMutation.mutateAsync();
@@ -298,12 +335,14 @@ export function AuthProvider({ children }) {
       dispatch(sessionLogoutFailed(message));
       return false;
     } finally {
+      actionLock.current = false;
       setBusy(false);
     }
   }, [dispatch, logoutAllMutation]);
 
   const continueCurrentSession = useCallback(async () => {
-    if (busy) return;
+    if (actionLock.current) return;
+    actionLock.current = true;
     setBusy(true);
     authCheckEpoch.current += 1;
     invalidateSessionCheck();
@@ -313,18 +352,20 @@ export function AuthProvider({ children }) {
       const result = await recoveryMutation.mutateAsync();
       if (!result?.user || result.status !== "authenticated") throw new Error("The authentication service did not confirm this session.");
       setSessionKnown(true);
-      dispatch(sessionAuthenticated(result.user));
+      dispatch(sessionAuthenticated(result));
       queryClient.setQueryData(queryKeys.profile, { success: true, data: result.user });
-      queryClient.setQueryData(queryKeys.authSession, { success: true, data: { status: "authenticated", user: result.user } });
-      await queryClient.invalidateQueries();
+      queryClient.setQueryData(queryKeys.authSession, { success: true, data: result });
+      void queryClient.invalidateQueries().catch(() => {});
       resolveSessionDecision(result);
       broadcastAuthEvent("session-restored");
       setSessionPromptOpen(false);
+      toast.success("Session restored successfully.");
     } catch (error) {
       if (error.unrecoverableSession || error.response?.status === 401 || error.response?.status === 403) {
         rejectSessionDecision(error);
         setSessionKnown(false);
         queryClient.clear();
+        cancelActiveRequests();
         dispatch(sessionEnded());
         setSessionPromptOpen(false);
         window.location.replace("/login");
@@ -334,19 +375,21 @@ export function AuthProvider({ children }) {
         dispatch(sessionRecoveryFailed(message));
       }
     } finally {
+      actionLock.current = false;
       setBusy(false);
     }
-  }, [busy, dispatch, recoveryMutation]);
+  }, [dispatch, recoveryMutation]);
 
   const value = useMemo(() => ({
     ...auth,
     user,
-    loading: auth.isInitializing,
     login,
     logout,
     logoutAll,
     updateUser,
-  }), [auth, user, login, logout, logoutAll, updateUser]);
+    checkSessionStatus,
+    setProtectedRouteActive,
+  }), [auth, user, login, logout, logoutAll, updateUser, checkSessionStatus, setProtectedRouteActive]);
 
   const logoutFailed = sessionPromptMode === "logout-failure" || sessionPromptMode === "logout-all-failure";
   const logoutAllFailed = sessionPromptMode === "logout-all-failure";
@@ -373,14 +416,14 @@ export function AuthProvider({ children }) {
               {logoutFailed ? <FiLogOut /> : <FiRefreshCw />}
             </div>
             <h2 id="session-expired-title" className="mt-5 text-[25px] font-semibold tracking-tight text-white sm:text-[28px]">
-              {logoutFailed ? "Sign out needs a retry" : "Continue your session"}
+              {logoutFailed ? "Sign out needs a retry" : "Session Expired"}
             </h2>
             <p id="session-expired-copy" className="mt-2.5 text-sm leading-6 text-slate-400">
               {logoutFailed
                 ? logoutAllFailed
                   ? "We couldn't confirm that every device was signed out. Retry to finish signing out securely."
                   : "We couldn't confirm your sign out. Retry when your connection is available."
-                : "Your secure session is ready to be renewed. Continue to get back to your account and keep working."}
+                : "Your session has expired. Please continue your session or log in again."}
             </p>
 
             {!logoutFailed && <div className="mt-5 flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3.5 sm:px-4">
@@ -398,7 +441,7 @@ export function AuthProvider({ children }) {
                   <span>{busy ? "Reconnecting…" : "Continue Session"}</span>
                   {!busy && <FiArrowRight className="ml-auto text-base transition-transform group-hover:translate-x-0.5" />}
                 </button>}
-              {!logoutFailed && <button type="button" disabled={busy} onClick={() => void logout()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 text-sm font-medium text-slate-300 transition hover:border-rose-300/20 hover:bg-rose-500/[0.055] hover:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-50"><FiLogOut className="text-sm" />Sign out</button>}
+              {!logoutFailed && <button type="button" disabled={busy} onClick={() => void logout()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 text-sm font-medium text-slate-300 transition hover:border-rose-300/20 hover:bg-rose-500/[0.055] hover:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-50"><FiLogOut className="text-sm" />Logout</button>}
             </div>
 
             {!logoutFailed && <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[10px] leading-5 text-slate-600"><FiClock className="shrink-0" />No session renewal happens until you continue.</p>}
